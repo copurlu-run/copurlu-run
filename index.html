@@ -329,8 +329,10 @@
         this.rawCtx = null;
         this.hornBuffer = null;
         this.crashBuffer = null;
+        this.meowBuffer = null;
         this.hornFallback = null;
         this.crashFallback = null;
+        this.meowFallback = null;
         this.crashStopTimer = null;
         this.mp3Loaded = false;
 
@@ -345,6 +347,11 @@
           this.crashFallback.preload = "auto";
           this.crashFallback.volume = 1.0;
           this.crashFallback.load();
+
+          this.meowFallback = new Audio("./miyav.mp3");
+          this.meowFallback.preload = "auto";
+          this.meowFallback.volume = 0.85;
+          this.meowFallback.load();
         } catch (e) {}
       }
 
@@ -377,9 +384,10 @@
           }
         };
 
-        const [hb, cb] = await Promise.all([loadBuf("./Tirkorna.mp3"), loadBuf("./carpma.mp3")]);
+        const [hb, cb, mb] = await Promise.all([loadBuf("./Tirkorna.mp3"), loadBuf("./carpma.mp3"), loadBuf("./miyav.mp3")]);
         if (hb) this.hornBuffer = hb;
         if (cb) this.crashBuffer = cb;
+        if (mb) this.meowBuffer = mb;
       }
 
       playBufferInstant(buffer, maxSeconds = 0, gainVal = 1.0) {
@@ -533,6 +541,35 @@
           this.crashBoom.triggerAttackRelease("C1", "4n");
           this.crashNoise.triggerAttackRelease("8n");
         }
+      }
+
+      playMeow() {
+        if (this.muted) return;
+        // 1. Pre-decoded Web Audio Buffer from ./miyav.mp3
+        if (this.playBufferInstant(this.meowBuffer, 0, 0.85)) return;
+        // 2. HTML5 Audio fallback for local file:// environments
+        if (this.meowFallback && this.meowFallback.readyState >= 2) {
+          this.meowFallback.currentTime = 0;
+          this.meowFallback.play().catch(() => {});
+          return;
+        }
+        // 3. Soft Web Audio synth meow fallback if miyav.mp3 is not placed yet
+        const ctx = this.getRawCtx();
+        if (!ctx) return;
+        try {
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(520, t);
+          osc.frequency.exponentialRampToValueAtTime(790, t + 0.14);
+          osc.frequency.exponentialRampToValueAtTime(430, t + 0.42);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.11, t + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.44);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.45);
+        } catch (e) {}
       }
     }
     const sfx = new AudioEngine();
@@ -1768,6 +1805,7 @@
     let deathTimer = 0, deathReason = "", deathStartZ = 0, deathStartY = 0, deathSafeZ = 0, deathMudSlammed = false, deathBaseY = 0.22;
     let catLane = 1, catX = 0, catTargetX = 0, catY = 0, catVelY = 0, catZ = -12, catGroundY = 0, catDuckBlend = 0, catRunCycle = 0;
     let catStumbleTimer = 0, catRespawnTimer = 0, catCaughtCount = 0, lastHudCat = -1;
+    let catLaneCooldown = 0, catMeowTimer = 3.5;
     let lastHudScore = -1, lastHudDons = -1, lastHudDist = -1, lastPuUpdate = 0, lastHudMult = false;
     const _camTarget = new THREE.Vector3();
 
@@ -1946,8 +1984,9 @@
 
       lastHudScore = -1; lastHudDons = -1; lastHudDist = -1; lastHudCat = -1; lastPuUpdate = 0; lastHudMult = false;
       koStarsGroup.visible = false;
-      catLane = 1; catX = 0; catTargetX = 0; catY = 0; catVelY = 0; catZ = -12; catGroundY = 0;
+      catLane = 1; catX = 0; catTargetX = 0; catY = 0; catVelY = 0; catZ = -11.5; catGroundY = 0;
       catDuckBlend = 0; catStumbleTimer = 0; catRespawnTimer = 0; catCaughtCount = 0;
+      catLaneCooldown = 0; catMeowTimer = 3.2;
       catGroup.visible = (gameMode === "cat"); catShadow.visible = (gameMode === "cat");
       document.getElementById("hud-cat-pill").classList.toggle("hidden", gameMode !== "cat");
       player.position.set(playerX, 0, 0);
@@ -2367,33 +2406,48 @@
       shadowBlob.position.set(playerX, groundY + 0.04, 0);
       shadowBlob.scale.setScalar(Math.max(0.45, 1 - (playerY - groundY) * 0.12));
 
-      // Smart Obstacle-Dodging Cat Chase Mode!
+      // Smooth Obstacle-Dodging Cat Chase Mode (ZERO teleporting + periodic miyav.mp3!)
       if (gameMode === "cat") {
         if (catRespawnTimer > 0) {
           catRespawnTimer -= dt;
           catGroup.visible = false; catShadow.visible = false;
           if (catRespawnTimer <= 0) {
-            catZ = -18; catLane = (lane + 1) % 3; catX = LANE_X[catLane]; catTargetX = catX;
-            catY = 0; catVelY = 0; catStumbleTimer = 0;
+            // Smoothly dart back out ahead of the player instead of popping across the road
+            catZ = -1.6;
+            catLane = lane;
+            catX = playerX;
+            catTargetX = LANE_X[catLane];
+            catY = 0; catVelY = 0; catStumbleTimer = 0; catLaneCooldown = 0.25;
+            catMeowTimer = 1.2;
             catGroup.visible = true; catShadow.visible = true;
+            sfx.playMeow();
           }
         } else {
           catGroup.visible = true; catShadow.visible = true;
+
+          // Periodic random meow!
+          catMeowTimer -= dt;
+          if (catMeowTimer <= 0) {
+            sfx.playMeow();
+            catMeowTimer = 5.5 + Math.random() * 5.0;
+          }
+
           // Ultra-rare stumble window (only after 350m, very rare!)
           if (catStumbleTimer > 0) {
             catStumbleTimer -= dt;
           } else if (distance > 350 && Math.random() < dt * 0.012) {
             catStumbleTimer = 3.2;
+            sfx.playMeow();
             showToast("Kedi kaydı! Hızlı ol, yakalayabilirsin!", "text-orange-300");
           }
 
           const desiredCatZ = catStumbleTimer > 0 ? -2.4 : (-11.2 - Math.min(4.2, (speed - 23) * 0.15));
-          const zLerpRate = catStumbleTimer > 0 ? 1.8 : 2.6;
+          const zLerpRate = catStumbleTimer > 0 ? 1.5 : 2.1;
           catZ += (desiredCatZ - catZ) * Math.min(1, dt * zLerpRate);
 
           // Evaluate lane safety ahead of the cat
           const laneDanger = [0, 0, 0];
-          let needJump = false, needDuck = false, cTargetGround = 0;
+          let needJump = false, needDuck = false, cTargetGround = 0, catOnRamp = false;
           for (let i = 0; i < obstacles.length; i++) {
             const o = obstacles[i];
             const dzCat = catZ - o.mesh.position.z; // positive when obstacle is ahead of cat
@@ -2403,19 +2457,20 @@
                 if (rfZ >= catZ - 0.5 && rtZ <= catZ + 0.5) {
                   const t = Math.max(0, Math.min(1, (rfZ - catZ) / (o.rampStartZ - o.rampEndZ)));
                   cTargetGround = Math.max(cTargetGround, t * o.topY);
+                  catOnRamp = true;
                 }
               }
-              if ((o.type === "trailer" || o.type === "tractor") && Math.abs(o.mesh.position.z - catZ) < o.halfL + 0.5 && catY >= o.topY - 1.1) {
+              if ((o.type === "trailer" || o.type === "tractor") && Math.abs(o.mesh.position.z - catZ) < o.halfL + 0.5 && catY >= o.topY - 1.2) {
                 cTargetGround = Math.max(cTargetGround, o.topY);
               }
             }
-            if (dzCat > -2 && dzCat < 24) {
-              const weight = 1 - Math.max(0, dzCat) / 26;
+            if (dzCat > -2 && dzCat < 26) {
+              const weight = 1 - Math.max(0, dzCat) / 28;
               if (o.type === "actros") laneDanger[o.lane] += 100 * weight;
               else if (o.type === "trailer" && !o.hasRamp) laneDanger[o.lane] += 55 * weight;
               else if (o.type === "tractor") laneDanger[o.lane] += 40 * weight;
-              else if (o.type === "low") laneDanger[o.lane] += 18 * weight;
-              else if (o.type === "high") laneDanger[o.lane] += 18 * weight;
+              else if (o.type === "low") laneDanger[o.lane] += 16 * weight;
+              else if (o.type === "high") laneDanger[o.lane] += 16 * weight;
             }
             if (o.lane === catLane && dzCat > 0.2 && dzCat < 6.8) {
               if (o.type === "low" && catY <= cTargetGround + 0.15) needJump = true;
@@ -2423,29 +2478,54 @@
             }
           }
 
-          // Switch swiftly if current lane has danger
-          if (laneDanger[catLane] > 10) {
+          // Switch lanes with cooldown + urgent override for oncoming Actros so it NEVER twitches or teleports
+          catLaneCooldown = Math.max(0, catLaneCooldown - dt);
+          const urgentActros = laneDanger[catLane] > 45;
+          if ((catLaneCooldown <= 0 && laneDanger[catLane] > 12) || urgentActros) {
             let bestL = catLane, bestD = laneDanger[catLane];
             for (let l = 0; l < 3; l++) {
-              if (laneDanger[l] < bestD - 4) { bestD = laneDanger[l]; bestL = l; }
+              if (Math.abs(l - catLane) <= 1 && laneDanger[l] < bestD - 8) {
+                bestD = laneDanger[l]; bestL = l;
+              }
             }
-            catLane = bestL;
+            if (bestL === catLane) {
+              for (let l = 0; l < 3; l++) {
+                if (laneDanger[l] < bestD - 10) { bestD = laneDanger[l]; bestL = l; }
+              }
+            }
+            if (bestL !== catLane) {
+              catLane = bestL;
+              catLaneCooldown = urgentActros ? 0.25 : 0.45;
+            }
           }
+
+          // Smooth speed-capped diagonal running between lanes (no instant snapping!)
           catTargetX = LANE_X[catLane];
           const cdx = catTargetX - catX;
-          catX += cdx * Math.min(1, dt * 19);
+          const maxLatStep = 13.5 * dt;
+          if (Math.abs(cdx) <= maxLatStep) {
+            catX = catTargetX;
+          } else {
+            catX += Math.sign(cdx) * maxLatStep;
+          }
 
           catGroundY = cTargetGround;
-          if (needJump && catY <= catGroundY + 0.12) catVelY = 14.2;
-          catVelY -= 40 * dt;
+          if (needJump && catY <= catGroundY + 0.14) catVelY = 14.2;
+          catVelY -= 38 * dt;
           catY += catVelY * dt;
-          if (catY < catGroundY) { catY = catGroundY; catVelY = 0; }
+          if (catOnRamp && catY < catGroundY && catVelY <= 1.0) {
+            catY += (catGroundY - catY) * Math.min(1, dt * 16);
+            catVelY = 0;
+          } else if (catY < catGroundY) {
+            catY = catGroundY; catVelY = 0;
+          }
 
-          catDuckBlend += ((needDuck ? 1 : 0) - catDuckBlend) * Math.min(1, dt * 16);
+          catDuckBlend += ((needDuck ? 1 : 0) - catDuckBlend) * Math.min(1, dt * 14);
           catRunCycle += dt * (speed * 0.78);
           catGroup.position.set(catX, catY, catZ);
-          catGroup.rotation.y = 0;
-          catBodyWrap.rotation.z = -cdx * 0.14;
+          // Natural yaw turning into the diagonal run direction
+          catGroup.rotation.y += (Math.max(-0.42, Math.min(0.42, -cdx * 0.18)) - catGroup.rotation.y) * Math.min(1, dt * 10);
+          catBodyWrap.rotation.z += (Math.max(-0.22, Math.min(0.22, -cdx * 0.1)) - catBodyWrap.rotation.z) * Math.min(1, dt * 10);
           catBodyWrap.scale.set(1 + catDuckBlend * 0.12, 1 - catDuckBlend * 0.45, 1 + catDuckBlend * 0.12);
           catTailPivot.rotation.z = Math.sin(catRunCycle * 0.7) * 0.38;
           catTailPivot.rotation.x = catStumbleTimer > 0 ? -0.35 : 0;
@@ -2459,6 +2539,7 @@
           if (Math.hypot(catX - playerX, catZ) < 1.85 && Math.abs(catY - playerY) < 1.8) {
             catCaughtCount++;
             score += 5000;
+            sfx.playMeow();
             sfx.playPowerup();
             sfx.playDon();
             spawnParticles(catX, catY + 0.7, catZ, 0xfacc15, 22, 10);
