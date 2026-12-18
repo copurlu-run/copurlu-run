@@ -90,6 +90,10 @@
               <span id="hud-dist">0 m</span>
             </div>
           </div>
+          <div id="hud-cat-pill" class="hidden glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold text-orange-300 w-fit">
+            <i data-lucide="cat" class="w-3.5 h-3.5 text-orange-400"></i>
+            <span id="hud-cat-dist">Kedi: 12 m</span>
+          </div>
           <div id="powerup-hud" class="flex flex-col gap-1.5"></div>
         </div>
 
@@ -104,6 +108,12 @@
           </button>
         </div>
       </div>
+    </div>
+
+    <!-- IN-PAGE TOAST -->
+    <div id="game-toast"
+      class="pointer-events-none fixed left-1/2 top-20 z-40 -translate-x-1/2 translate-y-2 opacity-0 transition-all duration-300">
+      <div id="game-toast-inner" class="glass-panel rounded-full px-4 py-2 text-xs sm:text-sm font-black text-amber-300 shadow-xl whitespace-nowrap"></div>
     </div>
 
     <!-- TITLE SCREEN -->
@@ -123,16 +133,41 @@
           <span id="title-best">Rekor: 0</span>
         </div>
 
+        <div class="glass-panel grid grid-cols-2 gap-1.5 rounded-2xl p-1 w-full">
+          <button id="mode-classic" data-mode="classic"
+            class="mode-btn flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow-sm">
+            <i data-lucide="flame" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Klasik Mod</span>
+          </button>
+          <button id="mode-cat" data-mode="cat"
+            class="mode-btn flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition text-slate-200 hover:bg-white/10">
+            <i data-lucide="cat" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Kedi Kovalama</span>
+          </button>
+        </div>
+
         <div class="glass-panel grid grid-cols-2 gap-1.5 rounded-2xl p-1.5 w-full">
           <button id="skin-teen" data-skin="teen"
-            class="skin-btn flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold transition bg-amber-500 text-slate-950 shadow-sm">
-            <i data-lucide="user" class="w-4 h-4 shrink-0"></i>
+            class="skin-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition bg-amber-500 text-slate-950 shadow-sm">
+            <i data-lucide="user" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Genç Yiğit</span>
           </button>
           <button id="skin-kid" data-skin="kid"
-            class="skin-btn flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold transition text-slate-200 hover:bg-white/10">
-            <i data-lucide="backpack" class="w-4 h-4 shrink-0"></i>
+            class="skin-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition text-slate-200 hover:bg-white/10">
+            <i data-lucide="backpack" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Okullu Yiğit</span>
+          </button>
+          <button id="skin-dama" data-skin="dama"
+            class="skin-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition text-slate-200 hover:bg-white/10">
+            <i id="lock-dama" data-lucide="lock" class="w-3.5 h-3.5 shrink-0 text-amber-300"></i>
+            <span>Damat Yiğit</span>
+            <span id="req-dama" class="text-[10px] opacity-80">1K</span>
+          </button>
+          <button id="skin-superman" data-skin="superman"
+            class="skin-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition text-slate-200 hover:bg-white/10">
+            <i id="lock-superman" data-lucide="lock" class="w-3.5 h-3.5 shrink-0 text-amber-300"></i>
+            <span>Superman Yiğit</span>
+            <span id="req-superman" class="text-[10px] opacity-80">2.5K</span>
           </button>
         </div>
 
@@ -237,12 +272,51 @@
     let bestScore = 0;
     try { bestScore = parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10) || 0; } catch (e) { bestScore = 0; }
 
+    const SKIN_REQUIREMENTS = { teen: 0, kid: 0, dama: 1000, superman: 2500 };
+    let toastTimer = 0;
+    function showToast(msg, colorClass = "text-amber-300") {
+      const el = document.getElementById("game-toast");
+      const inner = document.getElementById("game-toast-inner");
+      if (!el || !inner) return;
+      inner.textContent = msg;
+      inner.className = "glass-panel rounded-full px-4 py-2 text-xs sm:text-sm font-black shadow-xl whitespace-nowrap " + colorClass;
+      el.classList.remove("opacity-0", "translate-y-2");
+      el.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("opacity-100", "translate-y-0");
+        el.classList.add("opacity-0", "translate-y-2");
+      }, 2200);
+    }
+
+    function isSkinUnlocked(skin) {
+      return bestScore >= (SKIN_REQUIREMENTS[skin] || 0);
+    }
+
+    function updateSkinLockUI() {
+      const damaUnlocked = isSkinUnlocked("dama");
+      const supUnlocked = isSkinUnlocked("superman");
+      const lockD = document.getElementById("lock-dama");
+      const reqD = document.getElementById("req-dama");
+      const lockS = document.getElementById("lock-superman");
+      const reqS = document.getElementById("req-superman");
+      if (lockD) lockD.setAttribute("data-lucide", damaUnlocked ? "sparkles" : "lock");
+      if (reqD) reqD.classList.toggle("hidden", damaUnlocked);
+      if (lockS) lockS.setAttribute("data-lucide", supUnlocked ? "shield" : "lock");
+      if (reqS) reqS.classList.toggle("hidden", supUnlocked);
+      if (window.lucide) window.lucide.createIcons();
+    }
+
     function saveBest(s) {
+      const prevBest = bestScore;
       if (s > bestScore) {
         bestScore = s;
         try { localStorage.setItem(STORAGE_KEY, String(bestScore)); } catch (e) {}
       }
       document.getElementById("title-best").textContent = "Rekor: " + bestScore;
+      if (typeof updateSkinLockUI === "function") updateSkinLockUI();
+      if (prevBest < 1000 && bestScore >= 1000) showToast("Damat Yiğit kostümü açıldı!", "text-emerald-300");
+      else if (prevBest < 2500 && bestScore >= 2500) showToast("Superman Yiğit kostümü açıldı!", "text-sky-300");
     }
     saveBest(bestScore);
 
@@ -835,10 +909,10 @@
 
     const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 240);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     wrap.appendChild(renderer.domElement);
@@ -1032,7 +1106,64 @@
     // ============================================================
     // 5. SCULPTED 3D YİĞİT CHARACTER
     // ============================================================
+    function createDamatTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      // Sleek matte black tuxedo base
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(0, 0, 512, 512);
+      // Subtle wool weave lines
+      ctx.strokeStyle = "rgba(255,255,255,0.035)";
+      ctx.lineWidth = 2;
+      for (let y = 0; y < 512; y += 8) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
+      }
+      // Crisp white dress shirt front panel
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.moveTo(206, 0); ctx.lineTo(306, 0); ctx.lineTo(278, 250); ctx.lineTo(234, 250);
+      ctx.closePath(); ctx.fill();
+      // Satin black lapels
+      ctx.strokeStyle = "#030712";
+      ctx.lineWidth = 18;
+      ctx.beginPath(); ctx.moveTo(192, 0); ctx.lineTo(240, 265); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(320, 0); ctx.lineTo(272, 265); ctx.stroke();
+      // Shirt buttons
+      ctx.fillStyle = "#0f172a";
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath(); ctx.arc(256, 120 + i * 44, 7, 0, Math.PI * 2); ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      return tex;
+    }
+
+    function createSupermanLogoTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, 256, 256);
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.moveTo(128, 18); ctx.lineTo(234, 96); ctx.lineTo(128, 238); ctx.lineTo(22, 96);
+      ctx.closePath(); ctx.fill();
+      ctx.lineWidth = 14; ctx.strokeStyle = "#facc15"; ctx.stroke();
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.moveTo(128, 42); ctx.lineTo(206, 98); ctx.lineTo(128, 210); ctx.lineTo(50, 98);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#dc2626";
+      ctx.font = "900 132px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("S", 128, 126);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const damatShirtTex = createDamatTexture();
+    const superLogoTex = createSupermanLogoTexture();
+
     let selectedSkin = "teen";
+    let gameMode = "classic";
     const player = new THREE.Group(); scene.add(player);
     const playerBody = new THREE.Group(); player.add(playerBody);
 
@@ -1046,6 +1177,9 @@
     const collarMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
     const pantsMat = new THREE.MeshStandardMaterial({ map: denimTex, roughness: 0.88 });
     const shoeMainMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.48 });
+    const capeMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.65, side: THREE.DoubleSide });
+    const superRedMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.55 });
+    const superYellowMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.42, metalness: 0.25 });
     const shoeSoleMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 });
     const bagMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.72 });
     const glassesFrameMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3, metalness: 0.45 });
@@ -1075,6 +1209,79 @@
     const bagPocket = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.32, 0.09), new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.72 }));
     bagPocket.position.set(0, 0.34, 0.58); backpackGroup.add(bagPocket);
     backpackGroup.visible = false; torsoGroup.add(backpackGroup);
+
+    // Superman emblem, red belt, red trunks & billowing cape
+    const superLogoPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.46, 0.42),
+      new THREE.MeshBasicMaterial({ map: superLogoTex, transparent: true })
+    );
+    superLogoPlane.position.set(0, 0.52, -0.31);
+    superLogoPlane.rotation.y = Math.PI;
+    superLogoPlane.visible = false;
+    torsoGroup.add(superLogoPlane);
+
+    const superBelt = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.11, 0.52), superYellowMat);
+    superBelt.position.set(0, 1.15, 0);
+    superBelt.visible = false;
+    playerBody.add(superBelt);
+
+    const superTrunks = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.355, 0.24, 16), superRedMat);
+    superTrunks.position.set(0, 1.0, 0);
+    superTrunks.scale.set(1.07, 1, 0.78);
+    superTrunks.visible = false;
+    playerBody.add(superTrunks);
+
+    // Damat 3D bow tie (papyon), white shirt front & red yaka çiçeği
+    const damatGroup = new THREE.Group();
+    const whiteShirtFront = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.28, 0.56),
+      new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
+    );
+    whiteShirtFront.position.set(0, 0.56, -0.302);
+    whiteShirtFront.rotation.y = Math.PI;
+    damatGroup.add(whiteShirtFront);
+    const bowMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+    const bowL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.075, 0.05), bowMat);
+    bowL.position.set(-0.075, 0.77, -0.325); bowL.rotation.z = 0.16; damatGroup.add(bowL);
+    const bowR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.075, 0.05), bowMat);
+    bowR.position.set(0.075, 0.77, -0.325); bowR.rotation.z = -0.16; damatGroup.add(bowR);
+    const bowKnot = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.06, 0.06), bowMat);
+    bowKnot.position.set(0, 0.77, -0.335); damatGroup.add(bowKnot);
+    const rose = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), bowMat);
+    rose.position.set(0.22, 0.61, -0.31); damatGroup.add(rose);
+    const pocketSq = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.055, 0.02), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    pocketSq.position.set(0.22, 0.49, -0.315); damatGroup.add(pocketSq);
+    damatGroup.visible = false;
+    torsoGroup.add(damatGroup);
+
+    const capePivot = new THREE.Group();
+    capePivot.position.set(0, 0.78, 0.34);
+    const capeUpper = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.68, 0.04), capeMat);
+    capeUpper.position.set(0, -0.34, 0.06);
+    capeUpper.castShadow = true;
+    capePivot.add(capeUpper);
+    const capeLowerPivot = new THREE.Group();
+    capeLowerPivot.position.set(0, -0.66, 0.06);
+    const capeLower = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.76, 0.035), capeMat);
+    capeLower.position.set(0, -0.37, 0.03);
+    capeLower.castShadow = true;
+    capeLowerPivot.add(capeLower);
+    capePivot.add(capeLowerPivot);
+    capePivot.visible = false;
+    torsoGroup.add(capePivot);
+
+    // KO dizzy stars orbiting above head during DYING / GAMEOVER
+    const koStarsGroup = new THREE.Group();
+    const starMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+    const starGeo = new THREE.OctahedronGeometry(0.11, 0);
+    for (let i = 0; i < 4; i++) {
+      const ang = (i / 4) * Math.PI * 2;
+      const st = new THREE.Mesh(starGeo, starMat);
+      st.position.set(Math.cos(ang) * 0.48, 0, Math.sin(ang) * 0.48);
+      koStarsGroup.add(st);
+    }
+    koStarsGroup.visible = false;
+    scene.add(koStarsGroup);
 
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.14, 0.24, 12), skinMat);
     neck.position.set(0, 0.96, 0); neck.castShadow = true; torsoGroup.add(neck);
@@ -1156,23 +1363,135 @@
     shadowBlob.rotation.x = -Math.PI / 2; shadowBlob.position.y = 0.04; scene.add(shadowBlob);
 
     function applySkin(skin) {
+      if (!isSkinUnlocked(skin)) {
+        const req = SKIN_REQUIREMENTS[skin] || 0;
+        const label = skin === "dama" ? "Damat Yiğit" : "Superman Yiğit";
+        showToast(label + " için " + req.toLocaleString("tr-TR") + " skor gerekli!");
+        return false;
+      }
       selectedSkin = skin;
-      const teenBtn = document.getElementById("skin-teen"), kidBtn = document.getElementById("skin-kid");
+      document.querySelectorAll(".skin-btn").forEach(btn => {
+        const active = btn.dataset.skin === skin;
+        btn.className = active
+          ? "skin-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition bg-amber-500 text-slate-950 shadow-sm"
+          : "skin-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition text-slate-200 hover:bg-white/10";
+      });
+
+      // Reset all optional accessories & textures
+      backpackGroup.visible = false; buttonsGroup.visible = false; glassesGroup.visible = false;
+      superLogoPlane.visible = false; superBelt.visible = false; superTrunks.visible = false; capePivot.visible = false;
+      damatGroup.visible = false;
+      shirtMat.map = cottonWhiteTex; shirtMat.color.setHex(0xffffff); shirtMat.needsUpdate = true;
+      collarMat.color.setHex(0xe2e8f0);
+      pantsMat.map = denimTex; pantsMat.color.setHex(0xffffff); pantsMat.needsUpdate = true;
+      shoeMainMat.color.setHex(0xf97316);
+
       if (skin === "kid") {
-        teenBtn.className = "skin-btn flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold transition text-slate-200 hover:bg-white/10";
-        kidBtn.className = "skin-btn flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold transition bg-amber-500 text-slate-950 shadow-sm";
         pantsMat.color.setHex(0x1b2e4d); shoeMainMat.color.setHex(0x2563eb);
         backpackGroup.visible = true; buttonsGroup.visible = true; glassesGroup.visible = true;
         playerBody.scale.setScalar(0.88);
+      } else if (skin === "dama") {
+        shirtMat.map = null; shirtMat.color.setHex(0x111827); shirtMat.needsUpdate = true;
+        collarMat.color.setHex(0xf8fafc);
+        pantsMat.map = null; pantsMat.color.setHex(0x111827); pantsMat.needsUpdate = true;
+        shoeMainMat.color.setHex(0x0f172a);
+        damatGroup.visible = true;
+        playerBody.scale.setScalar(1.0);
+      } else if (skin === "superman") {
+        shirtMat.map = null; shirtMat.color.setHex(0x1d4ed8); shirtMat.needsUpdate = true;
+        collarMat.color.setHex(0xdc2626);
+        pantsMat.map = null; pantsMat.color.setHex(0x1d4ed8); pantsMat.needsUpdate = true;
+        shoeMainMat.color.setHex(0xdc2626);
+        superLogoPlane.visible = true; superBelt.visible = true; superTrunks.visible = true; capePivot.visible = true;
+        playerBody.scale.setScalar(1.03);
       } else {
-        kidBtn.className = "skin-btn flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold transition text-slate-200 hover:bg-white/10";
-        teenBtn.className = "skin-btn flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold transition bg-amber-500 text-slate-950 shadow-sm";
-        pantsMat.color.setHex(0xffffff); shoeMainMat.color.setHex(0xf97316);
-        backpackGroup.visible = false; buttonsGroup.visible = false; glassesGroup.visible = false;
         playerBody.scale.setScalar(1.0);
       }
+      updateSkinLockUI();
+      return true;
     }
+
+    function applyMode(mode) {
+      gameMode = mode;
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        const active = btn.dataset.mode === mode;
+        btn.className = active
+          ? "mode-btn flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow-sm"
+          : "mode-btn flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition text-slate-200 hover:bg-white/10";
+      });
+      if (typeof catGroup !== "undefined") catGroup.visible = (mode === "cat");
+    }
+
+    // Sculpted 3D Mersin village cat for Kedi Kovalama mode
+    const catGroup = new THREE.Group();
+    const catBodyWrap = new THREE.Group();
+    catGroup.add(catBodyWrap);
+    const catFurMat = new THREE.MeshStandardMaterial({ color: 0xea7e24, roughness: 0.78 });
+    const catStripeMat = new THREE.MeshStandardMaterial({ color: 0x9a430d, roughness: 0.82 });
+    const catBellyMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 });
+    const catPinkMat = new THREE.MeshStandardMaterial({ color: 0xfda4af, roughness: 0.6 });
+    const catEyeMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+
+    const cBody = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.92), catFurMat);
+    cBody.position.set(0, 0.48, 0); cBody.castShadow = true; catBodyWrap.add(cBody);
+    for (const sz of [-0.22, 0.04, 0.28]) {
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.44, 0.09), catStripeMat);
+      stripe.position.set(0, 0.49, sz); catBodyWrap.add(stripe);
+    }
+    const cBelly = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.76), catBellyMat);
+    cBelly.position.set(0, 0.31, 0); catBodyWrap.add(cBelly);
+
+    const cHead = new THREE.Group();
+    cHead.position.set(0, 0.72, -0.5);
+    const cSkull = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 12), catFurMat);
+    cSkull.scale.set(1.05, 0.95, 0.98); cSkull.castShadow = true; cHead.add(cSkull);
+    for (const sx of [-0.17, 0.17]) {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.22, 6), catFurMat);
+      ear.position.set(sx, 0.24, -0.02); ear.rotation.z = sx < 0 ? 0.22 : -0.22; cHead.add(ear);
+      const earIn = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.13, 6), catPinkMat);
+      earIn.position.set(sx, 0.23, -0.055); earIn.rotation.z = sx < 0 ? 0.22 : -0.22; cHead.add(earIn);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 6), catEyeMat);
+      eye.position.set(sx * 0.56, 0.04, -0.235); cHead.add(eye);
+      const pup = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), pupilMat);
+      pup.position.set(sx * 0.56, 0.04, -0.268); cHead.add(pup);
+    }
+    const cNose = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 6), catPinkMat);
+    cNose.position.set(0, -0.04, -0.265); cHead.add(cNose);
+    catBodyWrap.add(cHead);
+
+    const catTailPivot = new THREE.Group();
+    catTailPivot.position.set(0, 0.62, 0.44);
+    const cTail1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.56, 8), catStripeMat);
+    cTail1.position.set(0, 0.24, 0.14); cTail1.rotation.x = 0.48; catTailPivot.add(cTail1);
+    const cTailTip = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), catBellyMat);
+    cTailTip.position.set(0, 0.48, 0.27); catTailPivot.add(cTailTip);
+    catBodyWrap.add(catTailPivot);
+
+    const catLegs = [];
+    for (const lx of [-0.15, 0.15]) {
+      for (const lz of [-0.3, 0.3]) {
+        const lp = new THREE.Group();
+        lp.position.set(lx, 0.34, lz);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.048, 0.34, 8), catFurMat);
+        leg.position.y = -0.17; leg.castShadow = true; lp.add(leg);
+        const paw = new THREE.Mesh(new THREE.SphereGeometry(0.056, 8, 6), catBellyMat);
+        paw.position.set(0, -0.34, -0.02); lp.add(paw);
+        catBodyWrap.add(lp);
+        catLegs.push({ pivot: lp, phase: (lx < 0 ? 0 : Math.PI) + (lz < 0 ? 0 : Math.PI * 0.7) });
+      }
+    }
+    const catShadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.55, 14),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, polygonOffset: true, polygonOffsetFactor: -3 })
+    );
+    catShadow.rotation.x = -Math.PI / 2; catShadow.position.y = 0.035;
+    catGroup.visible = false;
+    scene.add(catGroup);
+    scene.add(catShadow);
+    catShadow.visible = false;
+
     applySkin("teen");
+    applyMode("classic");
 
     // ============================================================
     // 6. COLLECTIBLE: GRİ DON
@@ -1182,22 +1501,26 @@
     const donSeamMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
     const glowMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.34, side: THREE.DoubleSide });
 
+    const donBandGeo = new THREE.BoxGeometry(0.96, 0.2, 0.26);
+    const donBodyGeo = new THREE.BoxGeometry(0.92, 0.36, 0.23);
+    const donLegGeo = new THREE.BoxGeometry(0.36, 0.25, 0.23);
+    const donSeamGeo = new THREE.BoxGeometry(0.24, 0.28, 0.255);
+    const donRingGeo = new THREE.RingGeometry(0.64, 0.73, 16);
     function createGreyDonMesh() {
       const g = new THREE.Group();
-      const band = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.2, 0.26), donBandMat); band.position.y = 0.28; g.add(band);
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.36, 0.23), donGrayMat); body.position.y = 0.04; g.add(body);
-      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.25, 0.23), donGrayMat); legL.position.set(-0.26, -0.2, 0); legL.rotation.z = 0.08; g.add(legL);
-      const legR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.25, 0.23), donGrayMat); legR.position.set(0.26, -0.2, 0); legR.rotation.z = -0.08; g.add(legR);
-      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.255), donSeamMat); seam.position.set(0, 0, 0); g.add(seam);
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.64, 0.73, 20), glowMat); ring.position.set(0, 0.04, 0); g.add(ring);
+      const band = new THREE.Mesh(donBandGeo, donBandMat); band.position.y = 0.28; g.add(band);
+      const body = new THREE.Mesh(donBodyGeo, donGrayMat); body.position.y = 0.04; g.add(body);
+      const legL = new THREE.Mesh(donLegGeo, donGrayMat); legL.position.set(-0.26, -0.2, 0); legL.rotation.z = 0.08; g.add(legL);
+      const legR = new THREE.Mesh(donLegGeo, donGrayMat); legR.position.set(0.26, -0.2, 0); legR.rotation.z = -0.08; g.add(legR);
+      const seam = new THREE.Mesh(donSeamGeo, donSeamMat); seam.position.set(0, 0, 0); g.add(seam);
+      const ring = new THREE.Mesh(donRingGeo, glowMat); ring.position.set(0, 0.04, 0); g.add(ring);
       g.scale.setScalar(1.06); return g;
     }
 
     function createPowerupMesh(type) {
       const g = new THREE.Group();
-      const colors = { magnet: 0xef4444, sneakers: 0x10b981, double: 0xf59e0b };
-      g.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshStandardMaterial({ color: colors[type], emissive: colors[type], emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.4 })));
-      g.add(new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.07, 10, 24), new THREE.MeshBasicMaterial({ color: 0xffffff })));
+      g.add(new THREE.Mesh(puCoreGeo, puMats[type]));
+      g.add(new THREE.Mesh(puRingGeo, puRingMat));
       return g;
     }
 
@@ -1268,10 +1591,24 @@
     }
 
     const tractorHoodMat = new THREE.MeshStandardMaterial({ map: tractorHoodTex, roughness: 0.42, metalness: 0.25 });
+    const tractorRedMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38, metalness: 0.28 });
+    const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.6 });
+    const hayMatShared = new THREE.MeshStandardMaterial({ color: 0xd9a13b, roughness: 0.95 });
+    const twineMatShared = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+    const barrierBoardMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.65 });
+    const barrierStripeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    const puRingMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const puMats = {
+      magnet: new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.4 }),
+      sneakers: new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.4 }),
+      double: new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.4 })
+    };
+    const puCoreGeo = new THREE.OctahedronGeometry(0.55, 0);
+    const puRingGeo = new THREE.TorusGeometry(0.76, 0.07, 10, 24);
     function createTractor() {
       const g = new THREE.Group();
-      const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38, metalness: 0.28 });
-      const darkSteel = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.6 });
+      const redMat = tractorRedMat;
+      const darkSteel = darkSteelMat;
 
       const hood = new THREE.Mesh(new THREE.BoxGeometry(1.48, 1.15, 2.8), [
         tractorHoodMat, tractorHoodMat, redMat, darkSteel, darkSteel, darkSteel
@@ -1353,29 +1690,32 @@
       return g;
     }
 
+    const hayBaleGeo = new THREE.BoxGeometry(1.18, 0.95, 0.95);
+    const hayStrapGeo = new THREE.BoxGeometry(0.08, 0.99, 0.99);
     function createLowBarrier() {
       const g = new THREE.Group();
-      const hayMat = new THREE.MeshStandardMaterial({ color: 0xd9a13b, roughness: 0.95 });
-      const twineMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
       for (const sx of [-0.62, 0.62]) {
-        const bale = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.95, 0.95), hayMat);
+        const bale = new THREE.Mesh(hayBaleGeo, hayMatShared);
         bale.position.set(sx, 0.48, 0); bale.castShadow = true; g.add(bale);
-        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.99, 0.99), twineMat);
+        const strap = new THREE.Mesh(hayStrapGeo, twineMatShared);
         strap.position.set(sx, 0.48, 0); g.add(strap);
       }
       return g;
     }
 
+    const highPostGeo = new THREE.BoxGeometry(0.24, 3.2, 0.24);
+    const highBoardGeo = new THREE.BoxGeometry(2.85, 1.25, 0.22);
+    const highStripeGeo = new THREE.BoxGeometry(2.88, 0.28, 0.04);
     function createHighBarrier() {
       const g = new THREE.Group();
       for (const sx of [-1.25, 1.25]) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.2, 0.24), woodMat);
+        const post = new THREE.Mesh(highPostGeo, woodMat);
         post.position.set(sx, 1.6, 0); post.castShadow = true; g.add(post);
       }
-      const board = new THREE.Mesh(new THREE.BoxGeometry(2.85, 1.25, 0.22), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.65 }));
+      const board = new THREE.Mesh(highBoardGeo, barrierBoardMat);
       board.position.set(0, 2.35, 0); board.castShadow = true; g.add(board);
       for (const sz of [-0.13, 0.13]) {
-        const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.88, 0.28, 0.04), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        const stripe = new THREE.Mesh(highStripeGeo, barrierStripeMat);
         stripe.position.set(0, 1.9, sz); g.add(stripe);
       }
       return g;
@@ -1386,17 +1726,32 @@
     // ============================================================
     const particles = [];
     const pGeo = new THREE.BoxGeometry(0.2, 0.2, 0.2);
+    const pMatCache = new Map();
+    const MAX_PARTICLES = 64;
+
+    function getParticleMat(color) {
+      let mat = pMatCache.get(color);
+      if (!mat) {
+        mat = new THREE.MeshBasicMaterial({ color });
+        pMatCache.set(color, mat);
+      }
+      return mat;
+    }
 
     function spawnParticles(x, y, z, color, count, speed = 6) {
-      const mat = new THREE.MeshBasicMaterial({ color });
+      const mat = getParticleMat(color);
       for (let i = 0; i < count; i++) {
+        if (particles.length >= MAX_PARTICLES) {
+          const old = particles.shift();
+          scene.remove(old.mesh);
+        }
         const m = new THREE.Mesh(pGeo, mat);
         m.position.set(x + (Math.random() - 0.5) * 0.6, y + Math.random() * 0.4, z + (Math.random() - 0.5) * 0.4);
         scene.add(m);
         particles.push({
           mesh: m,
           vx: (Math.random() - 0.5) * speed, vy: 2 + Math.random() * speed * 0.8, vz: (Math.random() - 0.5) * speed,
-          life: 0.42 + Math.random() * 0.3
+          life: 0.4 + Math.random() * 0.25
         });
       }
     }
@@ -1410,6 +1765,11 @@
     let coyoteTimer = 0, jumpBufferTimer = 0, runCycle = 0;
     let speed = 23, distance = 0, score = 0, donsCollected = 0;
     let shakeTime = 0, shakeMag = 0, spawnDistAccum = 0, nextSpawnDist = 18, mudStepTimer = 0;
+    let deathTimer = 0, deathReason = "", deathStartZ = 0, deathStartY = 0, deathSafeZ = 0, deathMudSlammed = false, deathBaseY = 0.22;
+    let catLane = 1, catX = 0, catTargetX = 0, catY = 0, catVelY = 0, catZ = -12, catGroundY = 0, catDuckBlend = 0, catRunCycle = 0;
+    let catStumbleTimer = 0, catRespawnTimer = 0, catCaughtCount = 0, lastHudCat = -1;
+    let lastHudScore = -1, lastHudDons = -1, lastHudDist = -1, lastPuUpdate = 0, lastHudMult = false;
+    const _camTarget = new THREE.Vector3();
 
     const powerups = { magnet: 0, sneakers: 0, double: 0 };
     const obstacles = [], coins = [], puItems = [];
@@ -1430,36 +1790,68 @@
       }
     }
 
+    function isLaneClearForActros(laneIdx) {
+      // An Actros moves faster than parked obstacles — NEVER spawn it behind ANY obstacle in the same lane!
+      for (let i = 0; i < obstacles.length; i++) {
+        const o = obstacles[i];
+        if (o.lane === laneIdx && o.mesh.position.z < 12) return false;
+      }
+      return true;
+    }
+
+    function isLaneClearForStatic(laneIdx, zPos, minGap = 24) {
+      for (let i = 0; i < obstacles.length; i++) {
+        const o = obstacles[i];
+        if (o.lane === laneIdx) {
+          if (o.type === "actros" && o.mesh.position.z < zPos + 15) return false;
+          if (Math.abs(o.mesh.position.z - zPos) < minGap) return false;
+        }
+      }
+      return true;
+    }
+
     function spawnPattern() {
-      const baseZ = -118, pattern = Math.random();
+      const baseZ = -124, pattern = Math.random();
       if (pattern < 0.28) {
-        const truckLane = Math.floor(Math.random() * 3);
-        const safeLane = (truckLane + 1 + Math.floor(Math.random() * 2)) % 3;
-        const m = createActrosTruck(); m.position.set(LANE_X[truckLane], 0, baseZ - 12); scene.add(m);
-        obstacles.push({ type: "actros", mesh: m, lane: truckLane, halfW: 1.25, halfL: 5.5, height: 3.6, topY: 3.6, speed: speed * 0.72 + 12, honked: false, hasRamp: false });
-        addDonLine(safeLane, baseZ + 2, 5, 1.15, 2.7);
-      } else if (pattern < 0.56) {
-        const trLane = Math.floor(Math.random() * 3);
+        const clearLanes = [0, 1, 2].filter(isLaneClearForActros);
+        if (clearLanes.length > 0) {
+          const truckLane = clearLanes[Math.floor(Math.random() * clearLanes.length)];
+          const safeLane = (truckLane + 1 + Math.floor(Math.random() * 2)) % 3;
+          const m = createActrosTruck(); m.position.set(LANE_X[truckLane], 0, baseZ - 14); scene.add(m);
+          obstacles.push({ type: "actros", mesh: m, lane: truckLane, halfW: 1.25, halfL: 5.5, height: 3.6, topY: 3.6, speed: speed * 0.68 + 11, honked: false, hasRamp: false });
+          addDonLine(safeLane, baseZ + 2, 5, 1.15, 2.7);
+          return;
+        }
+      }
+      if (pattern < 0.56) {
+        const clearLanes = [0, 1, 2].filter(l => isLaneClearForStatic(l, baseZ, 28));
+        if (clearLanes.length === 0) return;
+        const trLane = clearLanes[Math.floor(Math.random() * clearLanes.length)];
         const withRamp = Math.random() > 0.15;
         const m = createTrailer(withRamp); m.position.set(LANE_X[trLane], 0, baseZ); scene.add(m);
         obstacles.push({ type: "trailer", mesh: m, lane: trLane, halfW: 1.28, halfL: 5.75, height: 3.28, topY: 3.28, speed: 0, hasRamp: withRamp, rampStartZ: 12.25, rampEndZ: 5.75 });
         addDonLine(trLane, baseZ + 4.5, 5, 4.35, 2.3);
       } else if (pattern < 0.74) {
-        const tLane = Math.floor(Math.random() * 3);
+        const clearLanes = [0, 1, 2].filter(l => isLaneClearForStatic(l, baseZ, 22));
+        if (clearLanes.length === 0) return;
+        const tLane = clearLanes[Math.floor(Math.random() * clearLanes.length)];
         const t = createTractor(); t.position.set(LANE_X[tLane], 0, baseZ); scene.add(t);
         obstacles.push({ type: "tractor", mesh: t, lane: tLane, halfW: 1.12, halfL: 2.3, height: 3.12, topY: 3.15, speed: 0, hasRamp: false });
         addDonLine(tLane, baseZ + 4.5, 5, 2.0, 2.2, true);
         addDonLine((tLane + 1) % 3, baseZ + 2, 4, 1.15, 2.6);
       } else if (pattern < 0.88) {
-        const lanes = [0, 1, 2];
-        const l1 = lanes.splice(Math.floor(Math.random() * lanes.length), 1)[0];
+        const clearLanes = [0, 1, 2].filter(l => isLaneClearForStatic(l, baseZ, 20));
+        if (clearLanes.length === 0) return;
+        const l1 = clearLanes.splice(Math.floor(Math.random() * clearLanes.length), 1)[0];
         const b1 = createLowBarrier(); b1.position.set(LANE_X[l1], 0, baseZ); scene.add(b1);
         obstacles.push({ type: "low", mesh: b1, lane: l1, halfW: 1.25, halfL: 0.65, height: 1.0, topY: 1.0, speed: 0, hasRamp: false });
         addDonLine(l1, baseZ + 4, 5, 1.2, 2.0, true);
-        const l2 = lanes[Math.floor(Math.random() * lanes.length)];
-        const b2 = createHighBarrier(); b2.position.set(LANE_X[l2], 0, baseZ); scene.add(b2);
-        obstacles.push({ type: "high", mesh: b2, lane: l2, halfW: 1.3, halfL: 0.45, height: 3.1, clearanceY: 1.65, speed: 0, hasRamp: false });
-        addDonLine(l2, baseZ + 3, 3, 0.72, 2.5);
+        if (clearLanes.length > 0) {
+          const l2 = clearLanes[Math.floor(Math.random() * clearLanes.length)];
+          const b2 = createHighBarrier(); b2.position.set(LANE_X[l2], 0, baseZ); scene.add(b2);
+          obstacles.push({ type: "high", mesh: b2, lane: l2, halfW: 1.3, halfL: 0.45, height: 3.1, clearanceY: 1.65, speed: 0, hasRamp: false });
+          addDonLine(l2, baseZ + 3, 3, 0.72, 2.5);
+        }
       } else {
         const pLane = Math.floor(Math.random() * 3);
         const types = ["magnet", "sneakers", "double"];
@@ -1530,7 +1922,13 @@
     document.getElementById("btn-menu-pause").addEventListener("click", goMenu);
     document.getElementById("btn-menu").addEventListener("click", goMenu);
     document.querySelectorAll(".skin-btn").forEach(btn => {
-      btn.addEventListener("click", () => { sfx.unlock(); applySkin(btn.dataset.skin); sfx.playLane(); });
+      btn.addEventListener("click", () => {
+        sfx.unlock();
+        if (applySkin(btn.dataset.skin)) sfx.playLane();
+      });
+    });
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => { sfx.unlock(); applyMode(btn.dataset.mode); sfx.playLane(); });
     });
 
     // ============================================================
@@ -1546,10 +1944,18 @@
       spawnDistAccum = 0; nextSpawnDist = 14;
       powerups.magnet = 0; powerups.sneakers = 0; powerups.double = 0; shakeTime = 0;
 
+      lastHudScore = -1; lastHudDons = -1; lastHudDist = -1; lastHudCat = -1; lastPuUpdate = 0; lastHudMult = false;
+      koStarsGroup.visible = false;
+      catLane = 1; catX = 0; catTargetX = 0; catY = 0; catVelY = 0; catZ = -12; catGroundY = 0;
+      catDuckBlend = 0; catStumbleTimer = 0; catRespawnTimer = 0; catCaughtCount = 0;
+      catGroup.visible = (gameMode === "cat"); catShadow.visible = (gameMode === "cat");
+      document.getElementById("hud-cat-pill").classList.toggle("hidden", gameMode !== "cat");
       player.position.set(playerX, 0, 0);
       playerBody.rotation.set(0, 0, 0); playerBody.position.set(0, 0, 0);
-      torsoGroup.rotation.set(0, 0, 0);
-      playerBody.scale.setScalar(selectedSkin === "kid" ? 0.88 : 1.0);
+      torsoGroup.rotation.set(0, 0, 0); leftArm.rotation.z = 0; rightArm.rotation.z = 0;
+      leftLeg.rotation.set(0, 0, 0); rightLeg.rotation.set(0, 0, 0);
+      headGroup.rotation.set(0, 0, 0);
+      playerBody.scale.setScalar(selectedSkin === "kid" ? 0.88 : selectedSkin === "superman" ? 1.03 : 1.0);
 
       addDonLine(1, -18, 5, 1.15, 2.5);
       addDonLine(0, -34, 4, 1.15, 2.5);
@@ -1572,20 +1978,55 @@
 
     function goMenu() {
       clearEntities(); gameState = "TITLE";
+      koStarsGroup.visible = false;
+      catGroup.visible = (gameMode === "cat"); catShadow.visible = false;
+      document.getElementById("hud-cat-pill").classList.add("hidden");
       playerX = 0; playerY = 0; player.position.set(0, 0, 0);
       playerBody.rotation.set(0, 0, 0); playerBody.position.set(0, 0, 0); torsoGroup.rotation.set(0, 0, 0);
-      playerBody.scale.setScalar(selectedSkin === "kid" ? 0.88 : 1.0);
+      leftArm.rotation.set(0, 0, 0); rightArm.rotation.set(0, 0, 0);
+      leftLeg.rotation.set(0, 0, 0); rightLeg.rotation.set(0, 0, 0);
+      headGroup.rotation.set(0, 0, 0);
+      playerBody.scale.setScalar(selectedSkin === "kid" ? 0.88 : selectedSkin === "superman" ? 1.03 : 1.0);
+      updateSkinLockUI();
       document.getElementById("hud").classList.add("hidden"); document.getElementById("hud").classList.remove("flex");
       document.getElementById("pause-screen").classList.add("overlay-hidden");
       document.getElementById("gameover-screen").classList.add("overlay-hidden");
       document.getElementById("title-screen").classList.remove("overlay-hidden");
     }
 
-    function triggerGameOver(reason) {
+    function triggerGameOver(reason, hitObs = null) {
+      if (gameState !== "PLAYING") return;
+      // Play crash sound FIRST — ZERO delay!
       sfx.playCrash();
-      gameState = "GAMEOVER";
-      shakeTime = 0.45; shakeMag = 0.55;
-      spawnParticles(playerX, playerY + 1.2, 0, 0xfef08a, 14, 9);
+      gameState = "DYING";
+      deathTimer = 0;
+      deathReason = reason;
+      deathMudSlammed = false;
+      deathStartY = playerY;
+      // Freeze ALL oncoming Actros trucks so none roll through Yiğit's fallen body
+      for (let i = 0; i < obstacles.length; i++) {
+        if (obstacles[i].type === "actros") obstacles[i].speed = 0;
+      }
+      // Compute guaranteed clearance IN FRONT of the colliding obstacle (+Z toward camera)
+      let safeZ = player.position.z + 0.5;
+      if (hitObs) {
+        const obsFront = hitObs.mesh.position.z + hitObs.halfL;
+        safeZ = Math.max(safeZ, obsFront + 1.05);
+        // Side-clip clearance if player barely clipped edge of obstacle
+        const ox = hitObs.mesh.position.x;
+        if (Math.abs(playerX - ox) > hitObs.halfW * 0.72 && Math.abs(hitObs.mesh.position.z) < hitObs.halfL - 0.8) {
+          const pushDir = playerX >= ox ? 1 : -1;
+          playerX = ox + pushDir * (hitObs.halfW + 0.65);
+          player.position.x = playerX;
+        }
+      }
+      deathStartZ = Math.max(player.position.z, safeZ - 1.2);
+      deathSafeZ = safeZ;
+      player.position.z = deathStartZ;
+      deathBaseY = 0.34;
+      koStarsGroup.visible = false;
+      shakeTime = 0.55; shakeMag = 0.65;
+      spawnParticles(playerX, playerY + 1.2, 0, 0xfef08a, 12, 9);
       spawnParticles(playerX, playerY + 0.5, 0, 0x6e4526, 12, 8);
       const finalScore = Math.floor(score); saveBest(finalScore);
       document.getElementById("go-reason").textContent = reason;
@@ -1593,21 +2034,46 @@
       document.getElementById("go-dons").textContent = donsCollected;
       document.getElementById("go-dist").textContent = Math.floor(distance) + " m";
       document.getElementById("go-best").textContent = bestScore;
-      document.getElementById("hud").classList.add("hidden"); document.getElementById("hud").classList.remove("flex");
-      document.getElementById("gameover-screen").classList.remove("overlay-hidden");
+      document.getElementById("hud").classList.add("hidden");
+      document.getElementById("hud").classList.remove("flex");
     }
 
-    function updateHUD() {
-      document.getElementById("hud-score").textContent = Math.floor(score);
-      document.getElementById("hud-dons").textContent = donsCollected;
-      document.getElementById("hud-dist").textContent = Math.floor(distance) + " m";
-      document.getElementById("hud-mult").classList.toggle("hidden", powerups.double <= 0);
-      const puHud = document.getElementById("powerup-hud");
-      let html = "";
-      if (powerups.magnet > 0) html += `<div class="glass-panel flex items-center gap-2 rounded-full px-3 py-1 w-36"><span class="text-xs font-black text-red-400">MIK</span><div class="h-1.5 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-red-500 rounded-full" style="width:${(powerups.magnet / 10) * 100}%"></div></div></div>`;
-      if (powerups.sneakers > 0) html += `<div class="glass-panel flex items-center gap-2 rounded-full px-3 py-1 w-36"><span class="text-xs font-black text-emerald-400">BOT</span><div class="h-1.5 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-emerald-400 rounded-full" style="width:${(powerups.sneakers / 10) * 100}%"></div></div></div>`;
-      if (powerups.double > 0) html += `<div class="glass-panel flex items-center gap-2 rounded-full px-3 py-1 w-36"><span class="text-xs font-black text-amber-400">2X</span><div class="h-1.5 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-amber-400 rounded-full" style="width:${(powerups.double / 10) * 100}%"></div></div></div>`;
-      puHud.innerHTML = html;
+    const hudScoreEl = document.getElementById("hud-score");
+    const hudDonsEl = document.getElementById("hud-dons");
+    const hudDistEl = document.getElementById("hud-dist");
+    const hudMultEl = document.getElementById("hud-mult");
+    const puHudEl = document.getElementById("powerup-hud");
+    const hudCatDistEl = document.getElementById("hud-cat-dist");
+
+    function updateHUD(now = 0) {
+      const sc = Math.floor(score);
+      if (sc !== lastHudScore) { lastHudScore = sc; hudScoreEl.textContent = sc; }
+      if (donsCollected !== lastHudDons) { lastHudDons = donsCollected; hudDonsEl.textContent = donsCollected; }
+      const ds = Math.floor(distance);
+      if (ds !== lastHudDist) { lastHudDist = ds; hudDistEl.textContent = ds + " m"; }
+      const isDouble = powerups.double > 0;
+      if (isDouble !== lastHudMult) { lastHudMult = isDouble; hudMultEl.classList.toggle("hidden", !isDouble); }
+      if (gameMode === "cat" && hudCatDistEl) {
+        const cm = catRespawnTimer > 0 ? 0 : Math.max(1, Math.round(Math.abs(catZ)));
+        if (cm !== lastHudCat) {
+          lastHudCat = cm;
+          hudCatDistEl.textContent = cm === 0 ? "Yakalandı!" : "Kedi: " + cm + " m";
+        }
+      }
+
+      if (now - lastPuUpdate > 110) {
+        lastPuUpdate = now;
+        const hasAny = powerups.magnet > 0 || powerups.sneakers > 0 || powerups.double > 0;
+        if (!hasAny) {
+          if (puHudEl.innerHTML !== "") puHudEl.innerHTML = "";
+          return;
+        }
+        let html = "";
+        if (powerups.magnet > 0) html += `<div class="glass-panel flex items-center gap-2 rounded-full px-3 py-1 w-36"><span class="text-xs font-black text-red-400">MIK</span><div class="h-1.5 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-red-500 rounded-full" style="width:${Math.round((powerups.magnet / 10) * 100)}%"></div></div></div>`;
+        if (powerups.sneakers > 0) html += `<div class="glass-panel flex items-center gap-2 rounded-full px-3 py-1 w-36"><span class="text-xs font-black text-emerald-400">BOT</span><div class="h-1.5 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-emerald-400 rounded-full" style="width:${Math.round((powerups.sneakers / 10) * 100)}%"></div></div></div>`;
+        if (powerups.double > 0) html += `<div class="glass-panel flex items-center gap-2 rounded-full px-3 py-1 w-36"><span class="text-xs font-black text-amber-400">2X</span><div class="h-1.5 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-amber-400 rounded-full" style="width:${Math.round((powerups.double / 10) * 100)}%"></div></div></div>`;
+        puHudEl.innerHTML = html;
+      }
     }
 
     // ============================================================
@@ -1642,19 +2108,120 @@
         leftLeg.rotation.x = 0; rightLeg.rotation.x = 0;
         leftLeg.userData.knee.rotation.x = 0; rightLeg.userData.knee.rotation.x = 0;
         leftLeg.userData.ankle.rotation.x = 0; rightLeg.userData.ankle.rotation.x = 0;
+        if (capePivot.visible) {
+          capePivot.rotation.x = -0.22 - Math.sin(titleOrbit * 5) * 0.08;
+          capeLowerPivot.rotation.x = -0.14 - Math.sin(titleOrbit * 6.5 - 0.8) * 0.1;
+        }
+        if (gameMode === "cat") {
+          catGroup.visible = true;
+          catGroup.position.set(1.28, 0, 0.45);
+          catGroup.rotation.y = Math.PI - 0.35;
+          catBodyWrap.scale.set(1, 1, 1);
+          catTailPivot.rotation.z = Math.sin(titleOrbit * 4) * 0.32;
+          for (const l of catLegs) l.pivot.rotation.x = 0;
+        } else {
+          catGroup.visible = false;
+        }
         player.position.set(0, 0, 0); shadowBlob.position.set(0, 0.04, 0);
         renderer.render(scene, camera); return;
       }
 
-      if (gameState === "GAMEOVER") {
-        camera.position.lerp(new THREE.Vector3(playerX + 1.9, playerY + 2.6, -5.8), dt * 3);
-        camera.lookAt(playerX, playerY + 1.55, 0);
+      if (gameState === "DYING") {
+        deathTimer += dt;
+        const baseScale = selectedSkin === "kid" ? 0.88 : selectedSkin === "superman" ? 1.03 : 1.0;
+        playerBody.scale.setScalar(baseScale);
+
+        // Phase 1-2 (0..0.78s): True BACKWARD recoil & fall (+Math.PI/2 sends head toward +Z camera, AWAY from obstacle!)
+        const fallT = Math.min(1, deathTimer / 0.78);
+        const easeOut = 1 - Math.pow(1 - fallT, 3);
+        const easeInQuad = fallT * fallT;
+
+        // Push Yiğit smoothly AWAY from the obstacle toward camera (+Z)
+        const targetZ = Math.max(deathSafeZ + 0.9, deathStartZ + 2.6);
+        player.position.z = deathStartZ + (targetZ - deathStartZ) * easeOut;
+
+        // Dramatic backward pop arc then mud slam
+        let yPos = deathBaseY;
+        if (deathTimer < 0.62) {
+          const arcT = deathTimer / 0.62;
+          const hop = Math.sin(arcT * Math.PI) * 1.45;
+          yPos = Math.max(deathBaseY, deathStartY * (1 - arcT) + deathBaseY * arcT + hop);
+        } else if (deathTimer < 0.94) {
+          // Mud slam + realistic secondary bounce
+          if (!deathMudSlammed) {
+            deathMudSlammed = true;
+            spawnParticles(playerX, 0.18, player.position.z + 0.85, 0x6e4526, 14, 7.5);
+            shakeTime = Math.max(shakeTime, 0.25); shakeMag = 0.35;
+          }
+          const bT = (deathTimer - 0.62) / 0.32;
+          yPos = deathBaseY + Math.sin(bT * Math.PI) * 0.26 * (1 - bT * 0.4);
+        }
+        player.position.y = yPos;
+
+        // +PI/2 = fall BACKWARD onto back, face & chest looking UP at the sky (NEVER clipping forward into obstacle!)
+        playerBody.rotation.x = Math.min(Math.PI / 2 - 0.04, easeInQuad * (Math.PI / 2 - 0.04) * 1.08);
+        playerBody.rotation.z = Math.sin(fallT * 2.1) * 0.09;
+        torsoGroup.rotation.y = Math.sin(deathTimer * 5) * 0.06 * (1 - fallT);
+        headGroup.rotation.x = -easeOut * 0.28; // head snaps back on impact
+        headGroup.rotation.y = easeOut * 0.32;  // tilts gently sideways unconscious
+
+        // Arms flail up then splay out limp on the mud
+        leftArm.rotation.x = -easeOut * 0.45 - Math.sin(fallT * Math.PI) * 1.1;
+        rightArm.rotation.x = -easeOut * 0.25 - Math.sin(fallT * Math.PI) * 0.95;
+        leftArm.rotation.z = -easeOut * 0.88;
+        rightArm.rotation.z = easeOut * 0.92;
+        leftArm.userData.elbow.rotation.x = -0.35 * easeOut;
+        rightArm.userData.elbow.rotation.x = -0.45 * easeOut;
+
+        // Legs kick upward briefly then settle slightly bent
+        const kick = Math.sin(Math.min(1, deathTimer / 0.55) * Math.PI) * 0.45;
+        leftLeg.rotation.x = -kick - easeOut * 0.08;
+        rightLeg.rotation.x = -kick * 0.7 + easeOut * 0.14;
+        leftLeg.userData.knee.rotation.x = easeOut * 0.35;
+        rightLeg.userData.knee.rotation.x = easeOut * 0.18;
+
+        if (capePivot.visible) {
+          capePivot.rotation.x = -0.06 * easeOut;
+          capeLowerPivot.rotation.x = -0.04;
+        }
+
+        // Orbiting yellow KO stars above Yiğit's head once he slams onto the mud
+        if (deathTimer >= 0.65) {
+          koStarsGroup.visible = true;
+          koStarsGroup.position.set(playerX, 0.95, player.position.z + 1.9);
+          koStarsGroup.rotation.y += dt * 3.4;
+        }
+
+        shadowBlob.position.set(playerX, 0.04, player.position.z + 0.9);
+        shadowBlob.scale.setScalar(1.35);
+
+        // Wider side-elevated orbit so Yiğit's ENTIRE body + KO stars + obstacle are fully visible
+        const orbitA = deathTimer * 0.32;
+        _camTarget.set(playerX + 5.6 + Math.sin(orbitA) * 1.1, 4.15, player.position.z + 6.4 + Math.cos(orbitA) * 0.8);
+        camera.position.lerp(_camTarget, Math.min(1, dt * 4.2));
+        camera.lookAt(playerX, 0.55, player.position.z + 0.55);
         if (shakeTime > 0) {
           shakeTime -= dt;
           camera.position.x += (Math.random() - 0.5) * shakeMag;
           camera.position.y += (Math.random() - 0.5) * shakeMag;
         }
-        renderer.render(scene, camera); return;
+
+        // Reveal Game Over modal AFTER watching the full backward faint animation (~2.35s)
+        if (deathTimer >= 2.35) {
+          gameState = "GAMEOVER";
+          document.getElementById("gameover-screen").classList.remove("overlay-hidden");
+        }
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (gameState === "GAMEOVER") {
+        koStarsGroup.rotation.y += dt * 2.8;
+        _camTarget.set(playerX + 6.0, 4.2, player.position.z + 6.8);
+        camera.position.lerp(_camTarget, Math.min(1, dt * 2.5));
+        camera.lookAt(playerX, 0.55, player.position.z + 0.55);
+        renderer.render(scene, camera);
+        return;
       }
 
       if (gameState === "PAUSED") { renderer.render(scene, camera); return; }
@@ -1691,6 +2258,14 @@
         o.mesh.position.z += dz + (o.speed * dt);
         if (o.type === "actros") {
           if (o.mesh.userData.wheels) for (const w of o.mesh.userData.wheels) w.rotation.x += dt * 16;
+          // Prevent Actros from ever driving through a parked obstacle in the same lane
+          for (let j = 0; j < obstacles.length; j++) {
+            const other = obstacles[j];
+            if (other !== o && other.lane === o.lane && other.mesh.position.z > o.mesh.position.z && (other.mesh.position.z - o.mesh.position.z) < 16) {
+              o.speed = 0;
+              break;
+            }
+          }
           if (!o.honked && o.mesh.position.z > -64 && o.mesh.position.z < -8) { o.honked = true; sfx.playHorn(); }
         }
         if (o.mesh.position.z > 28) { scene.remove(o.mesh); obstacles.splice(i, 1); }
@@ -1781,8 +2356,118 @@
         leftArm.userData.elbow.rotation.x = -1.15; rightArm.userData.elbow.rotation.x = -1.15;
       }
 
+      if (capePivot.visible) {
+        const capeWave = Math.sin(now * 0.015) * 0.16;
+        const speedLift = Math.min(0.92, 0.46 + (speed - 23) * 0.022 + (playerY > groundY + 0.2 ? 0.26 : 0));
+        // Negative X rotation lifts hanging cape toward +Z (strictly BEHIND Yiğit!)
+        capePivot.rotation.x = -(speedLift + capeWave * 0.45 + slideBlend * 0.25);
+        capeLowerPivot.rotation.x = -(0.22 + capeWave);
+      }
+
       shadowBlob.position.set(playerX, groundY + 0.04, 0);
       shadowBlob.scale.setScalar(Math.max(0.45, 1 - (playerY - groundY) * 0.12));
+
+      // Smart Obstacle-Dodging Cat Chase Mode!
+      if (gameMode === "cat") {
+        if (catRespawnTimer > 0) {
+          catRespawnTimer -= dt;
+          catGroup.visible = false; catShadow.visible = false;
+          if (catRespawnTimer <= 0) {
+            catZ = -18; catLane = (lane + 1) % 3; catX = LANE_X[catLane]; catTargetX = catX;
+            catY = 0; catVelY = 0; catStumbleTimer = 0;
+            catGroup.visible = true; catShadow.visible = true;
+          }
+        } else {
+          catGroup.visible = true; catShadow.visible = true;
+          // Ultra-rare stumble window (only after 350m, very rare!)
+          if (catStumbleTimer > 0) {
+            catStumbleTimer -= dt;
+          } else if (distance > 350 && Math.random() < dt * 0.012) {
+            catStumbleTimer = 3.2;
+            showToast("Kedi kaydı! Hızlı ol, yakalayabilirsin!", "text-orange-300");
+          }
+
+          const desiredCatZ = catStumbleTimer > 0 ? -2.4 : (-11.2 - Math.min(4.2, (speed - 23) * 0.15));
+          const zLerpRate = catStumbleTimer > 0 ? 1.8 : 2.6;
+          catZ += (desiredCatZ - catZ) * Math.min(1, dt * zLerpRate);
+
+          // Evaluate lane safety ahead of the cat
+          const laneDanger = [0, 0, 0];
+          let needJump = false, needDuck = false, cTargetGround = 0;
+          for (let i = 0; i < obstacles.length; i++) {
+            const o = obstacles[i];
+            const dzCat = catZ - o.mesh.position.z; // positive when obstacle is ahead of cat
+            if (Math.abs(catX - o.mesh.position.x) < o.halfW + 0.45) {
+              if ((o.type === "trailer" || o.type === "tractor") && o.hasRamp) {
+                const rfZ = o.mesh.position.z + o.rampStartZ, rtZ = o.mesh.position.z + o.rampEndZ;
+                if (rfZ >= catZ - 0.5 && rtZ <= catZ + 0.5) {
+                  const t = Math.max(0, Math.min(1, (rfZ - catZ) / (o.rampStartZ - o.rampEndZ)));
+                  cTargetGround = Math.max(cTargetGround, t * o.topY);
+                }
+              }
+              if ((o.type === "trailer" || o.type === "tractor") && Math.abs(o.mesh.position.z - catZ) < o.halfL + 0.5 && catY >= o.topY - 1.1) {
+                cTargetGround = Math.max(cTargetGround, o.topY);
+              }
+            }
+            if (dzCat > -2 && dzCat < 24) {
+              const weight = 1 - Math.max(0, dzCat) / 26;
+              if (o.type === "actros") laneDanger[o.lane] += 100 * weight;
+              else if (o.type === "trailer" && !o.hasRamp) laneDanger[o.lane] += 55 * weight;
+              else if (o.type === "tractor") laneDanger[o.lane] += 40 * weight;
+              else if (o.type === "low") laneDanger[o.lane] += 18 * weight;
+              else if (o.type === "high") laneDanger[o.lane] += 18 * weight;
+            }
+            if (o.lane === catLane && dzCat > 0.2 && dzCat < 6.8) {
+              if (o.type === "low" && catY <= cTargetGround + 0.15) needJump = true;
+              if (o.type === "high") needDuck = true;
+            }
+          }
+
+          // Switch swiftly if current lane has danger
+          if (laneDanger[catLane] > 10) {
+            let bestL = catLane, bestD = laneDanger[catLane];
+            for (let l = 0; l < 3; l++) {
+              if (laneDanger[l] < bestD - 4) { bestD = laneDanger[l]; bestL = l; }
+            }
+            catLane = bestL;
+          }
+          catTargetX = LANE_X[catLane];
+          const cdx = catTargetX - catX;
+          catX += cdx * Math.min(1, dt * 19);
+
+          catGroundY = cTargetGround;
+          if (needJump && catY <= catGroundY + 0.12) catVelY = 14.2;
+          catVelY -= 40 * dt;
+          catY += catVelY * dt;
+          if (catY < catGroundY) { catY = catGroundY; catVelY = 0; }
+
+          catDuckBlend += ((needDuck ? 1 : 0) - catDuckBlend) * Math.min(1, dt * 16);
+          catRunCycle += dt * (speed * 0.78);
+          catGroup.position.set(catX, catY, catZ);
+          catGroup.rotation.y = 0;
+          catBodyWrap.rotation.z = -cdx * 0.14;
+          catBodyWrap.scale.set(1 + catDuckBlend * 0.12, 1 - catDuckBlend * 0.45, 1 + catDuckBlend * 0.12);
+          catTailPivot.rotation.z = Math.sin(catRunCycle * 0.7) * 0.38;
+          catTailPivot.rotation.x = catStumbleTimer > 0 ? -0.35 : 0;
+          for (const l of catLegs) {
+            l.pivot.rotation.x = Math.sin(catRunCycle + l.phase) * 0.85;
+          }
+          catShadow.position.set(catX, catGroundY + 0.035, catZ);
+          catShadow.scale.setScalar(Math.max(0.4, 1 - (catY - catGroundY) * 0.14));
+
+          // Ultra-rare catch check!
+          if (Math.hypot(catX - playerX, catZ) < 1.85 && Math.abs(catY - playerY) < 1.8) {
+            catCaughtCount++;
+            score += 5000;
+            sfx.playPowerup();
+            sfx.playDon();
+            spawnParticles(catX, catY + 0.7, catZ, 0xfacc15, 22, 10);
+            spawnParticles(catX, catY + 0.7, catZ, 0xf97316, 16, 8);
+            showToast("KEDİYİ YAKALADIN! +5.000", "text-amber-300");
+            catRespawnTimer = 2.6;
+          }
+        }
+      }
 
       spawnDistAccum += dz;
       if (spawnDistAccum >= nextSpawnDist) {
@@ -1794,11 +2479,11 @@
       for (const o of obstacles) {
         const ox = o.mesh.position.x, oz = o.mesh.position.z;
         if (Math.abs(playerX - ox) < o.halfW + 0.28 && Math.abs(oz) < o.halfL + 0.2) {
-          if (o.type === "low" && playerY < o.height - 0.14) { triggerGameOver("Saman balyasına takıldın!"); return; }
-          if (o.type === "high" && playerY + pHeight > o.clearanceY && playerY < o.height) { triggerGameOver("Çopurlu tabelasına çarptın!"); return; }
-          if (o.type === "actros" && playerY < o.height - 0.35) { triggerGameOver("Mercedes-Benz Actros sana çarptı!"); return; }
-          if (o.type === "tractor" && playerY < o.topY - 1.15) { triggerGameOver("Köy traktörüne tosladın!"); return; }
-          if (o.type === "trailer" && !(o.hasRamp && ridingRamp) && playerY < o.topY - 1.15) { triggerGameOver("Tır dorsesine çarptın!"); return; }
+          if (o.type === "low" && playerY < o.height - 0.14) { triggerGameOver("Saman balyasına takıldın!", o); return; }
+          if (o.type === "high" && playerY + pHeight > o.clearanceY && playerY < o.height) { triggerGameOver("Çopurlu tabelasına çarptın!", o); return; }
+          if (o.type === "actros" && playerY < o.height - 0.35) { triggerGameOver("Mercedes-Benz Actros sana çarptı!", o); return; }
+          if (o.type === "tractor" && playerY < o.topY - 1.15) { triggerGameOver("Köy traktörüne tosladın!", o); return; }
+          if (o.type === "trailer" && !(o.hasRamp && ridingRamp) && playerY < o.topY - 1.15) { triggerGameOver("Tır dorsesine çarptın!", o); return; }
         }
       }
 
@@ -1840,7 +2525,7 @@
       const targetFov = 56 + (speed - 23) * 0.38;
       if (Math.abs(camera.fov - targetFov) > 0.1) { camera.fov += (targetFov - camera.fov) * dt * 3; camera.updateProjectionMatrix(); }
 
-      updateHUD();
+      updateHUD(now);
       renderer.render(scene, camera);
     }
 
