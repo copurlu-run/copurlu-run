@@ -122,7 +122,10 @@
       style="background: linear-gradient(180deg, rgba(15,23,42,0.5) 0%, rgba(15,23,42,0) 28%, rgba(15,23,42,0) 64%, rgba(15,23,42,0.72) 100%);">
 
       <div class="w-full flex items-center justify-center pt-2 sm:pt-4">
-        <h1 class="title-shadow text-4xl sm:text-6xl font-black tracking-tight text-amber-50 leading-none text-center">
+        <img id="title-logo" src="./logo.png" alt="Çopurlu Run"
+          class="max-h-24 sm:max-h-32 w-auto max-w-[85vw] object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)] select-none"
+          onerror="this.style.display='none'; var fb=document.getElementById('title-logo-fallback'); if(fb) fb.classList.remove('hidden');" />
+        <h1 id="title-logo-fallback" class="hidden title-shadow text-4xl sm:text-6xl font-black tracking-tight text-amber-50 leading-none text-center">
           ÇOPURLU <span class="text-amber-400">RUN</span>
         </h1>
       </div>
@@ -330,6 +333,9 @@
         this.hornBuffer = null;
         this.crashBuffer = null;
         this.meowBuffer = null;
+        this.hornOffset = 0;
+        this.crashOffset = 0;
+        this.meowOffset = 0;
         this.hornFallback = null;
         this.crashFallback = null;
         this.meowFallback = null;
@@ -384,13 +390,28 @@
           }
         };
 
+        const detectStartOffset = (buf, threshold = 0.009) => {
+          if (!buf) return 0;
+          const sr = buf.sampleRate;
+          const maxScan = Math.min(buf.length, Math.floor(sr * 0.45));
+          const ch0 = buf.getChannelData(0);
+          const ch1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : null;
+          for (let i = 0; i < maxScan; i++) {
+            const v = ch1 ? Math.max(Math.abs(ch0[i]), Math.abs(ch1[i])) : Math.abs(ch0[i]);
+            if (v > threshold) {
+              return Math.max(0, (i - Math.floor(sr * 0.004)) / sr);
+            }
+          }
+          return 0;
+        };
+
         const [hb, cb, mb] = await Promise.all([loadBuf("./Tirkorna.mp3"), loadBuf("./carpma.mp3"), loadBuf("./miyav.mp3")]);
-        if (hb) this.hornBuffer = hb;
-        if (cb) this.crashBuffer = cb;
-        if (mb) this.meowBuffer = mb;
+        if (hb) { this.hornBuffer = hb; this.hornOffset = detectStartOffset(hb, 0.01); }
+        if (cb) { this.crashBuffer = cb; this.crashOffset = detectStartOffset(cb, 0.008); }
+        if (mb) { this.meowBuffer = mb; this.meowOffset = detectStartOffset(mb, 0.008); }
       }
 
-      playBufferInstant(buffer, maxSeconds = 0, gainVal = 1.0) {
+      playBufferInstant(buffer, maxSeconds = 0, gainVal = 1.0, offset = 0) {
         const ctx = this.getRawCtx();
         if (!ctx || !buffer) return false;
         const src = ctx.createBufferSource();
@@ -399,9 +420,11 @@
         gain.gain.value = gainVal;
         src.connect(gain);
         gain.connect(ctx.destination);
-        src.start(0);
+        const startT = ctx.currentTime;
+        const safeOffset = Math.max(0, Math.min(offset, Math.max(0, buffer.duration - 0.05)));
+        src.start(startT, safeOffset);
         if (maxSeconds > 0) {
-          src.stop(ctx.currentTime + maxSeconds);
+          src.stop(startT + maxSeconds);
         }
         return true;
       }
@@ -501,7 +524,7 @@
       playHorn() {
         if (this.muted) return;
         // 1. Instant pre-decoded Web Audio Buffer from ./Tirkorna.mp3
-        if (this.playBufferInstant(this.hornBuffer, 0, 0.92)) return;
+        if (this.playBufferInstant(this.hornBuffer, 0, 0.92, this.hornOffset)) return;
         // 2. HTML5 Audio fallback for direct file:// opening
         if (this.hornFallback && this.hornFallback.readyState >= 2) {
           this.hornFallback.currentTime = 0;
@@ -523,12 +546,12 @@
 
       playCrash() {
         if (this.muted) return;
-        // 1. ZERO-LATENCY instant pre-decoded buffer from ./carpma.mp3 (2.5 seconds)
-        if (this.playBufferInstant(this.crashBuffer, 2.5, 1.0)) return;
+        // 1. ZERO-LATENCY instant pre-decoded buffer from ./carpma.mp3 with leading-silence trimmed!
+        if (this.playBufferInstant(this.crashBuffer, 2.5, 1.0, this.crashOffset)) return;
         // 2. Preloaded HTML5 Audio fallback (for local file:// double-click)
-        if (this.crashFallback && this.crashFallback.readyState >= 2) {
+        if (this.crashFallback && this.crashFallback.readyState >= 1) {
           if (this.crashStopTimer) clearTimeout(this.crashStopTimer);
-          this.crashFallback.currentTime = 0;
+          try { if (this.crashFallback.currentTime > 0.02) this.crashFallback.currentTime = 0; } catch (e) {}
           this.crashFallback.play().catch(() => {});
           this.crashStopTimer = setTimeout(() => {
             this.crashFallback.pause();
@@ -546,7 +569,7 @@
       playMeow() {
         if (this.muted) return;
         // 1. Pre-decoded Web Audio Buffer from ./miyav.mp3
-        if (this.playBufferInstant(this.meowBuffer, 0, 0.85)) return;
+        if (this.playBufferInstant(this.meowBuffer, 0, 0.85, this.meowOffset)) return;
         // 2. HTML5 Audio fallback for local file:// environments
         if (this.meowFallback && this.meowFallback.readyState >= 2) {
           this.meowFallback.currentTime = 0;
@@ -1554,10 +1577,83 @@
       g.scale.setScalar(1.06); return g;
     }
 
+    const pu2xTex = (() => {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath(); ctx.arc(128, 128, 120, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 16; ctx.strokeStyle = "#fef08a"; ctx.stroke();
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 108px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("2X", 128, 134);
+      return new THREE.CanvasTexture(c);
+    })();
+    const puMagRedMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.35, roughness: 0.32, metalness: 0.25 });
+    const puMagTipMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2, metalness: 0.9 });
+    const puBootMainMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x065f46, emissiveIntensity: 0.35, roughness: 0.42 });
+    const puBootSoleMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+    const puBootAccentMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.4 });
+    const puCoinEdgeMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x92400e, emissiveIntensity: 0.4, roughness: 0.25, metalness: 0.85 });
+    const puCoinFaceMat = new THREE.MeshBasicMaterial({ map: pu2xTex });
+    const puGlowRingGeo = new THREE.TorusGeometry(0.76, 0.045, 8, 24);
+    const puGlowRingMats = {
+      magnet: new THREE.MeshBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.6 }),
+      sneakers: new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.6 }),
+      double: new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.6 })
+    };
+
     function createPowerupMesh(type) {
       const g = new THREE.Group();
-      g.add(new THREE.Mesh(puCoreGeo, puMats[type]));
-      g.add(new THREE.Mesh(puRingGeo, puRingMat));
+      const ring = new THREE.Mesh(puGlowRingGeo, puGlowRingMats[type] || puRingMat);
+      g.add(ring);
+
+      if (type === "magnet") {
+        // Real 3D U-shaped horseshoe magnet with silver pole tips
+        const mag = new THREE.Group();
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.11, 10, 18, Math.PI), puMagRedMat);
+        arch.rotation.z = Math.PI;
+        arch.position.y = -0.02;
+        mag.add(arch);
+        for (const sx of [-0.32, 0.32]) {
+          const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.36, 10), puMagRedMat);
+          arm.position.set(sx, 0.16, 0);
+          mag.add(arm);
+          const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.112, 0.14, 10), puMagTipMat);
+          tip.position.set(sx, 0.38, 0);
+          mag.add(tip);
+        }
+        mag.scale.setScalar(1.12);
+        mag.position.y = -0.06;
+        g.add(mag);
+      } else if (type === "sneakers") {
+        // Real 3D emerald super sneaker / running boot
+        const boot = new THREE.Group();
+        const sole = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.14, 0.38), puBootSoleMat);
+        sole.position.set(0, -0.2, 0); boot.add(sole);
+        const toe = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.34), puBootMainMat);
+        toe.position.set(0.2, -0.03, 0); boot.add(toe);
+        const heel = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.34), puBootMainMat);
+        heel.position.set(-0.2, 0.08, 0); boot.add(heel);
+        const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.1, 0.36), puBootSoleMat);
+        cuff.position.set(-0.2, 0.3, 0); boot.add(cuff);
+        for (const sz of [-0.18, 0.18]) {
+          const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.07, 0.03), puBootAccentMat);
+          stripe.position.set(0.02, -0.02, sz); stripe.rotation.z = -0.28; boot.add(stripe);
+        }
+        boot.rotation.z = 0.24;
+        boot.scale.setScalar(1.08);
+        g.add(boot);
+      } else {
+        // Real 3D thick golden 2X badge coin (double-sided emblem)
+        const coin = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.52, 0.52, 0.12, 24),
+          [puCoinEdgeMat, puCoinFaceMat, puCoinFaceMat]
+        );
+        coin.rotation.x = Math.PI / 2;
+        g.add(coin);
+      }
       return g;
     }
 
@@ -2108,9 +2204,9 @@
           return;
         }
         let html = "";
-        if (powerups.magnet > 0) html += `<div class="glass-panel flex items-center gap-2 rounded-full px-3 py-1 w-36"><span class="text-xs font-black text-red-400">MIK</span><div class="h-1.5 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-red-500 rounded-full" style="width:${Math.round((powerups.magnet / 10) * 100)}%"></div></div></div>`;
-        if (powerups.sneakers > 0) html += `<div class="glass-panel flex items-center gap-2 rounded-full px-3 py-1 w-36"><span class="text-xs font-black text-emerald-400">BOT</span><div class="h-1.5 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-emerald-400 rounded-full" style="width:${Math.round((powerups.sneakers / 10) * 100)}%"></div></div></div>`;
-        if (powerups.double > 0) html += `<div class="glass-panel flex items-center gap-2 rounded-full px-3 py-1 w-36"><span class="text-xs font-black text-amber-400">2X</span><div class="h-1.5 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-amber-400 rounded-full" style="width:${Math.round((powerups.double / 10) * 100)}%"></div></div></div>`;
+        if (powerups.magnet > 0) html += `<div class="glass-panel flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 w-40 shadow-lg border border-red-400/25" title="Mıknatıs"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-red-500/35 to-rose-700/35 shadow-inner"><svg class="w-5 h-5" viewBox="0 0 32 32" fill="none"><path d="M7 10v7a9 9 0 0 0 18 0v-7h-5v7a4 4 0 0 1-8 0v-7H7z" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/><rect x="6.5" y="5" width="6" height="5.5" rx="1.2" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/><rect x="19.5" y="5" width="6" height="5.5" rx="1.2" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/><path d="M9.5 13v4a6.5 6.5 0 0 0 2.2 4.9" stroke="#fca5a5" stroke-width="1.6" stroke-linecap="round"/></svg></span><div class="h-2 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-gradient-to-r from-red-500 to-rose-400 rounded-full" style="width:${Math.round((powerups.magnet / 10) * 100)}%"></div></div></div>`;
+        if (powerups.sneakers > 0) html += `<div class="glass-panel flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 w-40 shadow-lg border border-emerald-400/25" title="Süper Bot"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/35 to-teal-700/35 shadow-inner"><svg class="w-5 h-5" viewBox="0 0 32 32" fill="none"><path d="M4 21.5c0-1.1.7-2 1.8-2.2l1.6-7.6c.3-1.4 1.8-2.1 3.1-1.5 1.8.8 3.6 2.1 5.6 3.2 2.4 1.3 5.2 1.8 7.5 2.5 2.1.6 3.6 2.3 3.9 4.4l.1 1.2H4z" fill="#10b981" stroke="#065f46" stroke-width="1.2" stroke-linejoin="round"/><path d="M13 13l1.7-2M15.8 14.6l1.7-2M18.6 15.9l1.3-1.9" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round"/><path d="M3.5 21.5h25v2.2a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8v-2.2z" fill="#f8fafc" stroke="#475569" stroke-width="1.1"/><path d="M6.5 18.2l5 1.2" stroke="#6ee7b7" stroke-width="1.5" stroke-linecap="round"/></svg></span><div class="h-2 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full" style="width:${Math.round((powerups.sneakers / 10) * 100)}%"></div></div></div>`;
+        if (powerups.double > 0) html += `<div class="glass-panel flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 w-40 shadow-lg border border-amber-400/30" title="2X Skor"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400/40 to-orange-600/40 shadow-inner"><svg class="w-5 h-5" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="12.5" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><text x="16" y="20.5" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-weight="900" font-size="13">2X</text></svg></span><div class="h-2 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-400 to-yellow-300 rounded-full" style="width:${Math.round((powerups.double / 10) * 100)}%"></div></div></div>`;
         puHudEl.innerHTML = html;
       }
     }
