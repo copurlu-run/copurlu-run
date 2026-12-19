@@ -110,6 +110,11 @@
       </div>
     </div>
 
+    <!-- SEAMLESS BIOME TRANSITION FADE OVERLAY -->
+    <div id="biome-fade"
+      class="pointer-events-none fixed inset-0 z-15 opacity-0 transition-none"
+      style="background: radial-gradient(circle, rgba(22,101,52,0.92) 0%, rgba(5,18,10,0.98) 70%);"></div>
+
     <!-- IN-PAGE TOAST -->
     <div id="game-toast"
       class="pointer-events-none fixed left-1/2 top-20 z-40 -translate-x-1/2 translate-y-2 opacity-0 transition-all duration-300">
@@ -149,28 +154,59 @@
           </button>
         </div>
 
-        <div class="glass-panel grid grid-cols-2 gap-1.5 rounded-2xl p-1.5 w-full">
+        <div id="classic-skin-selector" class="glass-panel grid grid-cols-2 gap-2 rounded-2xl p-2 w-full">
           <button id="skin-teen" data-skin="teen"
-            class="skin-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition bg-amber-500 text-slate-950 shadow-sm">
-            <i data-lucide="user" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Genç Yiğit</span>
+            class="skin-btn relative flex items-center gap-2 rounded-xl px-2.5 py-2 text-left transition">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 shadow">
+              <i data-lucide="user" class="w-4 h-4"></i>
+            </span>
+            <span class="flex flex-col leading-tight min-w-0">
+              <span class="text-xs font-black truncate">Genç Yiğit</span>
+              <span class="text-[10px] font-semibold opacity-75">Klasik</span>
+            </span>
           </button>
           <button id="skin-kid" data-skin="kid"
-            class="skin-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition text-slate-200 hover:bg-white/10">
-            <i data-lucide="backpack" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Okullu Yiğit</span>
+            class="skin-btn relative flex items-center gap-2 rounded-xl px-2.5 py-2 text-left transition">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow">
+              <i data-lucide="backpack" class="w-4 h-4"></i>
+            </span>
+            <span class="flex flex-col leading-tight min-w-0">
+              <span class="text-xs font-black truncate">Okullu Yiğit</span>
+              <span class="text-[10px] font-semibold opacity-75">Gözlüklü</span>
+            </span>
           </button>
           <button id="skin-dama" data-skin="dama"
-            class="skin-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition text-slate-200 hover:bg-white/10">
-            <i id="lock-dama" data-lucide="lock" class="w-3.5 h-3.5 shrink-0 text-amber-300"></i>
-            <span>Damat Yiğit</span>
-            <span id="req-dama" class="text-[10px] opacity-80">1K</span>
+            class="skin-btn relative flex items-center gap-2 rounded-xl px-2.5 py-2 text-left transition">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-slate-800 to-zinc-950 border border-white/20 text-rose-400 shadow">
+              <i id="lock-dama" data-lucide="lock" class="w-3.5 h-3.5"></i>
+            </span>
+            <span class="flex flex-col leading-tight min-w-0">
+              <span class="text-xs font-black truncate">Damat Yiğit</span>
+              <span id="req-dama" class="text-[10px] font-bold text-amber-300">1.000 Skor</span>
+            </span>
           </button>
           <button id="skin-superman" data-skin="superman"
-            class="skin-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition text-slate-200 hover:bg-white/10">
-            <i id="lock-superman" data-lucide="lock" class="w-3.5 h-3.5 shrink-0 text-amber-300"></i>
-            <span>Superman Yiğit</span>
-            <span id="req-superman" class="text-[10px] opacity-80">2.5K</span>
+            class="skin-btn relative flex items-center gap-2 rounded-xl px-2.5 py-2 text-left transition">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-red-600 text-amber-300 shadow">
+              <i id="lock-superman" data-lucide="lock" class="w-3.5 h-3.5"></i>
+            </span>
+            <span class="flex flex-col leading-tight min-w-0">
+              <span class="text-xs font-black truncate">Superman</span>
+              <span id="req-superman" class="text-[10px] font-bold text-amber-300">2.500 Skor</span>
+            </span>
+          </button>
+        </div>
+
+        <div id="cat-skin-selector" class="hidden glass-panel flex-col gap-1.5 rounded-2xl p-2 w-full">
+          <button id="skin-school" data-skin="school_uniform"
+            class="cat-skin-btn flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition bg-emerald-500 text-slate-950 ring-2 ring-emerald-300 shadow-md w-full">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-950 text-white shadow">
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+            </span>
+            <span class="flex flex-col leading-tight min-w-0">
+              <span class="text-xs font-black truncate">Okul Kıyafeti</span>
+              <span class="text-[10px] font-semibold opacity-80">Siyah Üst • Pantolon • MSAL</span>
+            </span>
           </button>
         </div>
 
@@ -211,6 +247,29 @@
             class="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 py-2.5 text-sm font-bold text-slate-200 transition hover:bg-white/10 active:scale-[0.98]">
             <i data-lucide="home" class="w-4 h-4"></i>
             <span>Ana Menü</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COSTUME UNLOCK ACHIEVEMENT MODAL -->
+    <div id="unlock-screen" class="overlay-fade overlay-hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+      <div class="glass-panel relative w-full max-w-xs rounded-3xl p-6 text-center border border-amber-400/40 shadow-[0_0_50px_rgba(251,191,36,0.28)] overflow-hidden">
+        <div class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 text-slate-950 shadow-lg animate-bounce">
+          <i id="unlock-icon" data-lucide="sparkles" class="w-9 h-9"></i>
+        </div>
+        <span class="inline-block rounded-full bg-amber-400/20 px-3 py-0.5 text-[10px] font-black uppercase tracking-widest text-amber-300">Yeni Kostüm Açıldı</span>
+        <h2 id="unlock-title" class="mt-2 text-2xl font-black text-white">Damat Yiğit</h2>
+        <p id="unlock-desc" class="mt-1 text-xs font-medium text-slate-300">Tebrikler! Yeni kostümü şimdi deneyebilirsin.</p>
+        <div class="mt-5 flex flex-col gap-2">
+          <button id="btn-use-unlock"
+            class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-amber-400 to-amber-600 py-3.5 text-base font-black text-slate-950 shadow-lg transition hover:brightness-105 active:scale-[0.98]">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            <span>KULLAN</span>
+          </button>
+          <button id="btn-close-unlock"
+            class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 py-2 text-xs font-bold text-slate-300 transition hover:bg-white/10 active:scale-[0.98]">
+            <span>Sonra</span>
           </button>
         </div>
       </div>
@@ -293,8 +352,12 @@
     }
 
     function isSkinUnlocked(skin) {
+      if (skin === "school_uniform") return true;
       return bestScore >= (SKIN_REQUIREMENTS[skin] || 0);
     }
+
+    let pendingUnlocks = [];
+    let currentUnlockSkin = null;
 
     function updateSkinLockUI() {
       const damaUnlocked = isSkinUnlocked("dama");
@@ -304,10 +367,30 @@
       const lockS = document.getElementById("lock-superman");
       const reqS = document.getElementById("req-superman");
       if (lockD) lockD.setAttribute("data-lucide", damaUnlocked ? "sparkles" : "lock");
-      if (reqD) reqD.classList.toggle("hidden", damaUnlocked);
+      if (reqD) {
+        reqD.textContent = damaUnlocked ? "Açık • Smokin" : "1.000 Skor";
+        reqD.className = damaUnlocked ? "text-[10px] font-semibold opacity-75" : "text-[10px] font-bold text-amber-300";
+      }
       if (lockS) lockS.setAttribute("data-lucide", supUnlocked ? "shield" : "lock");
-      if (reqS) reqS.classList.toggle("hidden", supUnlocked);
+      if (reqS) {
+        reqS.textContent = supUnlocked ? "Açık • Pelerinli" : "2.500 Skor";
+        reqS.className = supUnlocked ? "text-[10px] font-semibold opacity-75" : "text-[10px] font-bold text-amber-300";
+      }
       if (window.lucide) window.lucide.createIcons();
+    }
+
+    function showNextUnlockModal() {
+      if (pendingUnlocks.length === 0) return;
+      currentUnlockSkin = pendingUnlocks.shift();
+      const isSup = currentUnlockSkin === "superman";
+      document.getElementById("unlock-title").textContent = isSup ? "Superman Yiğit" : "Damat Yiğit";
+      document.getElementById("unlock-desc").textContent = isSup
+        ? "2.500 skora ulaştın! Dalgalanan pelerinli kahraman kostümünü şimdi giy."
+        : "1.000 skora ulaştın! Şık smokinli ve papyonlu Damat kostümünü şimdi giy.";
+      document.getElementById("unlock-icon").setAttribute("data-lucide", isSup ? "shield" : "sparkles");
+      if (window.lucide) window.lucide.createIcons();
+      document.getElementById("unlock-screen").classList.remove("overlay-hidden");
+      if (typeof sfx !== "undefined") { sfx.playPowerup(); sfx.playDon(); }
     }
 
     function saveBest(s) {
@@ -318,8 +401,8 @@
       }
       document.getElementById("title-best").textContent = "Rekor: " + bestScore;
       if (typeof updateSkinLockUI === "function") updateSkinLockUI();
-      if (prevBest < 1000 && bestScore >= 1000) showToast("Damat Yiğit kostümü açıldı!", "text-emerald-300");
-      else if (prevBest < 2500 && bestScore >= 2500) showToast("Superman Yiğit kostümü açıldı!", "text-sky-300");
+      if (prevBest < 1000 && bestScore >= 1000 && !pendingUnlocks.includes("dama")) pendingUnlocks.push("dama");
+      if (prevBest < 2500 && bestScore >= 2500 && !pendingUnlocks.includes("superman")) pendingUnlocks.push("superman");
     }
     saveBest(bestScore);
 
@@ -333,12 +416,15 @@
         this.hornBuffer = null;
         this.crashBuffer = null;
         this.meowBuffer = null;
+        this.ratBuffer = null;
         this.hornOffset = 0;
         this.crashOffset = 0;
         this.meowOffset = 0;
+        this.ratOffset = 0;
         this.hornFallback = null;
         this.crashFallback = null;
         this.meowFallback = null;
+        this.ratFallback = null;
         this.crashStopTimer = null;
         this.mp3Loaded = false;
 
@@ -358,6 +444,11 @@
           this.meowFallback.preload = "auto";
           this.meowFallback.volume = 0.85;
           this.meowFallback.load();
+
+          this.ratFallback = new Audio("./fare.mp3");
+          this.ratFallback.preload = "auto";
+          this.ratFallback.volume = 0.92;
+          this.ratFallback.load();
         } catch (e) {}
       }
 
@@ -405,10 +496,11 @@
           return 0;
         };
 
-        const [hb, cb, mb] = await Promise.all([loadBuf("./Tirkorna.mp3"), loadBuf("./carpma.mp3"), loadBuf("./miyav.mp3")]);
+        const [hb, cb, mb, rb] = await Promise.all([loadBuf("./Tirkorna.mp3"), loadBuf("./carpma.mp3"), loadBuf("./miyav.mp3"), loadBuf("./fare.mp3")]);
         if (hb) { this.hornBuffer = hb; this.hornOffset = detectStartOffset(hb, 0.01); }
         if (cb) { this.crashBuffer = cb; this.crashOffset = detectStartOffset(cb, 0.008); }
         if (mb) { this.meowBuffer = mb; this.meowOffset = detectStartOffset(mb, 0.008); }
+        if (rb) { this.ratBuffer = rb; this.ratOffset = detectStartOffset(rb, 0.008); }
       }
 
       playBufferInstant(buffer, maxSeconds = 0, gainVal = 1.0, offset = 0) {
@@ -564,6 +656,59 @@
           this.crashBoom.triggerAttackRelease("C1", "4n");
           this.crashNoise.triggerAttackRelease("8n");
         }
+      }
+
+      playRat() {
+        if (this.muted) return;
+        if (this.playBufferInstant(this.ratBuffer, 0, 0.95, this.ratOffset)) return;
+        if (this.ratFallback && this.ratFallback.readyState >= 1) {
+          this.ratFallback.currentTime = 0;
+          this.ratFallback.play().catch(() => {});
+          return;
+        }
+        // Web Audio squeak fallback if fare.mp3 is not present yet
+        const ctx = this.getRawCtx();
+        if (!ctx) return;
+        try {
+          const t = ctx.currentTime;
+          for (let i = 0; i < 2; i++) {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            const s = t + i * 0.12;
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(1650 + i * 180, s);
+            osc.frequency.exponentialRampToValueAtTime(2400, s + 0.045);
+            osc.frequency.exponentialRampToValueAtTime(1180, s + 0.1);
+            g.gain.setValueAtTime(0.001, s);
+            g.gain.linearRampToValueAtTime(0.08, s + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, s + 0.105);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(s); osc.stop(s + 0.11);
+          }
+        } catch (e) {}
+      }
+
+      playSplash() {
+        if (this.muted) return;
+        const ctx = this.getRawCtx();
+        if (!ctx) return;
+        try {
+          const dur = 0.55;
+          const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const flt = ctx.createBiquadFilter();
+          flt.type = "bandpass";
+          flt.frequency.setValueAtTime(420, ctx.currentTime);
+          flt.frequency.exponentialRampToValueAtTime(1800, ctx.currentTime + 0.35);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.28, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          src.connect(flt); flt.connect(g); g.connect(ctx.destination);
+          src.start();
+        } catch (e) {}
       }
 
       playMeow() {
@@ -961,15 +1106,16 @@
       return new THREE.CanvasTexture(c);
     }
 
-    scene.add(new THREE.Mesh(
+    const skyDome = new THREE.Mesh(
       new THREE.SphereGeometry(185, 24, 16),
       new THREE.MeshBasicMaterial({ map: createSkyTexture(), side: THREE.BackSide, fog: false })
-    ));
+    );
+    scene.add(skyDome);
     scene.fog = new THREE.FogExp2(0xdcc39b, 0.0064);
 
     const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 240);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -977,14 +1123,15 @@
     renderer.toneMappingExposure = 1.08;
     wrap.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xfff7e6, 0x6b4223, 0.96));
+    const hemiLight = new THREE.HemisphereLight(0xfff7e6, 0x6b4223, 0.96);
+    scene.add(hemiLight);
     const sunLight = new THREE.DirectionalLight(0xfff1d2, 1.25);
     sunLight.position.set(22, 34, 18);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 1024; sunLight.shadow.mapSize.height = 1024;
-    sunLight.shadow.camera.near = 5; sunLight.shadow.camera.far = 115;
-    sunLight.shadow.camera.left = -28; sunLight.shadow.camera.right = 28;
-    sunLight.shadow.camera.top = 28; sunLight.shadow.camera.bottom = -28;
+    sunLight.shadow.mapSize.width = 512; sunLight.shadow.mapSize.height = 512;
+    sunLight.shadow.camera.near = 6; sunLight.shadow.camera.far = 96;
+    sunLight.shadow.camera.left = -18; sunLight.shadow.camera.right = 18;
+    sunLight.shadow.camera.top = 20; sunLight.shadow.camera.bottom = -18;
     sunLight.shadow.bias = -0.001;
     scene.add(sunLight);
 
@@ -992,13 +1139,14 @@
     fillLight.position.set(-18, 14, -12);
     scene.add(fillLight);
 
+    const surfaceEnvMeshes = [];
     const mtBackMat = new THREE.MeshStandardMaterial({ color: 0x668371, roughness: 0.95 });
     const mtFrontMat = new THREE.MeshStandardMaterial({ color: 0x547547, roughness: 0.92 });
     for (let i = 0; i < 11; i++) {
       const mh = 22 + (i % 3) * 12 + Math.random() * 8, mw = 30 + Math.random() * 18;
       const m = new THREE.Mesh(new THREE.ConeGeometry(mw, mh, 7), i % 2 === 0 ? mtBackMat : mtFrontMat);
       m.position.set(-115 + i * 24, mh * 0.42 - 2, -138 - (i % 2) * 16);
-      scene.add(m);
+      scene.add(m); surfaceEnvMeshes.push(m);
     }
 
     const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.88, fog: false });
@@ -1033,9 +1181,9 @@
     for (const side of [-1, 1]) {
       const field = new THREE.Mesh(new THREE.PlaneGeometry(100, 230), grassMat);
       field.rotation.x = -Math.PI / 2; field.position.set(side * (ROAD_WIDTH / 2 + 51.4), -0.06, -90);
-      field.receiveShadow = true; scene.add(field);
+      field.receiveShadow = true; scene.add(field); surfaceEnvMeshes.push(field);
       const bank = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.28, 230), new THREE.MeshStandardMaterial({ color: 0x5c361a, roughness: 0.95 }));
-      bank.position.set(side * (ROAD_WIDTH / 2 + 0.72), 0.1, -90); bank.receiveShadow = true; scene.add(bank);
+      bank.position.set(side * (ROAD_WIDTH / 2 + 0.72), 0.1, -90); bank.receiveShadow = true; scene.add(bank); surfaceEnvMeshes.push(bank);
     }
 
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x533627, roughness: 0.95 });
@@ -1112,9 +1260,66 @@
       return g;
     }
 
+    // Shared lightweight geometries & materials for silky-smooth FPS!
+    const fencePostGeo = new THREE.BoxGeometry(0.24, 1.35, 0.24);
+    const fenceRailGeo = new THREE.BoxGeometry(0.1, 0.16, 12);
+    const fenceRail2Geo = new THREE.BoxGeometry(0.1, 0.14, 12);
+    const bushGeo = new THREE.IcosahedronGeometry(0.85, 0);
+    const poleGeo = new THREE.CylinderGeometry(0.14, 0.19, 7.6, 8);
+    const poleArmGeo = new THREE.BoxGeometry(1.8, 0.16, 0.16);
+    const crateGeo = new THREE.BoxGeometry(1.15, 0.65, 0.85);
+    const lemonSmallGeo = new THREE.SphereGeometry(0.16, 6, 5);
+    const hayStackGeo = new THREE.CylinderGeometry(0.75, 0.75, 1.25, 10);
+    const puddleGeo = new THREE.CircleGeometry(1.15, 14);
+    const crateWoodMat = new THREE.MeshStandardMaterial({ color: 0x9a6b3b, roughness: 0.9 });
+    const hayStackMat = new THREE.MeshStandardMaterial({ color: 0xd9a13b, roughness: 0.96 });
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x4b382a, roughness: 0.92 });
+    const orangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 });
+
+    function createBushCluster() {
+      const g = new THREE.Group();
+      const b1 = new THREE.Mesh(bushGeo, leafMat); b1.position.set(0, 0.55, 0); b1.scale.set(1.3, 0.85, 1.0); g.add(b1);
+      const b2 = new THREE.Mesh(bushGeo, leafLightMat); b2.position.set(0.72, 0.44, 0.3); b2.scale.set(0.88, 0.72, 0.85); g.add(b2);
+      const b3 = new THREE.Mesh(bushGeo, leafMat); b3.position.set(-0.65, 0.42, -0.2); b3.scale.set(0.82, 0.68, 0.8); g.add(b3);
+      return g;
+    }
+
+    function createUtilityPole() {
+      const g = new THREE.Group();
+      const p = new THREE.Mesh(poleGeo, poleMat); p.position.y = 3.8; g.add(p);
+      const arm = new THREE.Mesh(poleArmGeo, poleMat); arm.position.set(0, 7.1, 0); g.add(arm);
+      return g;
+    }
+
+    function createRoadsideCrates() {
+      const g = new THREE.Group();
+      const c1 = new THREE.Mesh(crateGeo, crateWoodMat); c1.position.set(0, 0.325, 0); g.add(c1);
+      const c2 = new THREE.Mesh(crateGeo, crateWoodMat); c2.position.set(0.1, 0.97, 0.05); c2.rotation.y = 0.25; g.add(c2);
+      for (let i = 0; i < 4; i++) {
+        const l = new THREE.Mesh(lemonSmallGeo, i % 2 === 0 ? lemonMat : orangeMat);
+        l.position.set(-0.28 + i * 0.2, 1.32, (i % 2) * 0.16 - 0.08); g.add(l);
+      }
+      return g;
+    }
+
+    function createFieldHayStack() {
+      const g = new THREE.Group();
+      const h1 = new THREE.Mesh(hayStackGeo, hayStackMat); h1.rotation.z = Math.PI / 2; h1.position.set(0, 0.75, 0); g.add(h1);
+      const h2 = new THREE.Mesh(hayStackGeo, hayStackMat); h2.rotation.z = Math.PI / 2; h2.position.set(0, 0.75, 1.55); g.add(h2);
+      const h3 = new THREE.Mesh(hayStackGeo, hayStackMat); h3.rotation.z = Math.PI / 2; h3.position.set(0, 1.88, 0.78); g.add(h3);
+      return g;
+    }
+
     const sceneryChunks = [];
     const CHUNK_COUNT = 16;
     const CHUNK_LEN = 12;
+    // ONE single rare Çopurlu sign tucked on chunk 4 (instead of repeating everywhere!)
+    // Standalone ONE-OFF rare Çopurlu sign (NOT inside looping chunks — only appears ~every 520 m!)
+    const rareRoadSign = createDoubleSidedSign(signTexCopurlu);
+    rareRoadSign.position.set(ROAD_WIDTH / 2 + 3.1, 0, -160);
+    rareRoadSign.visible = true;
+    scene.add(rareRoadSign);
+    let nextRareSignDist = 520;
 
     for (let i = 0; i < CHUNK_COUNT; i++) {
       const cg = new THREE.Group();
@@ -1122,38 +1327,55 @@
 
       for (const side of [-1, 1]) {
         const fx = side * (ROAD_WIDTH / 2 + 1.15);
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.35, 0.24), woodMat);
-        post.position.set(fx, 0.72, 0); post.castShadow = true; cg.add(post);
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.16, CHUNK_LEN), woodMat);
+        const post = new THREE.Mesh(fencePostGeo, woodMat);
+        post.position.set(fx, 0.72, 0); cg.add(post);
+        const rail = new THREE.Mesh(fenceRailGeo, woodMat);
         rail.position.set(fx, 1.05, -CHUNK_LEN / 2); cg.add(rail);
-        const rail2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, CHUNK_LEN), woodMat);
+        const rail2 = new THREE.Mesh(fenceRail2Geo, woodMat);
         rail2.position.set(fx, 0.56, -CHUNK_LEN / 2); cg.add(rail2);
 
-        // Dedicated non-overlapping slots! Only 1 clean sign every 10 chunks
-        if (i % 10 === 2 && side === 1) {
-          const sign = createDoubleSidedSign(signTexCopurlu);
-          sign.position.set(side * (ROAD_WIDTH / 2 + 2.8), 0, -6);
-          cg.add(sign);
-        } else if (i % 3 === 0) {
+        // Rich, varied Mersin village roadside scenery!
+        if (i % 2 === 0) {
           const tree = createLemonTree();
-          tree.position.set(side * (ROAD_WIDTH / 2 + 5.8), 0, -5);
+          tree.position.set(side * (ROAD_WIDTH / 2 + 5.6 + (i % 3) * 0.8), 0, -4 - (i % 2) * 3);
           cg.add(tree);
+        } else {
+          const bush = createBushCluster();
+          bush.position.set(side * (ROAD_WIDTH / 2 + 3.4), 0, -5);
+          cg.add(bush);
         }
 
+        // Extra background grove / utility poles / roadside harvest crates so sides NEVER feel empty
+        if (i % 4 === 1 && side === 1) {
+          const pole = createUtilityPole();
+          pole.position.set(side * (ROAD_WIDTH / 2 + 2.65), 0, -1.5);
+          cg.add(pole);
+        }
+        if (i % 3 === 2) {
+          const crates = createRoadsideCrates();
+          crates.position.set(side * (ROAD_WIDTH / 2 + 3.2), 0, -9.5);
+          crates.rotation.y = side * 0.35;
+          cg.add(crates);
+        }
         if (i % 5 === 1 && side === -1) {
           const h = createVillageHouse();
           h.position.set(side * (ROAD_WIDTH / 2 + 12.6), 0, -6);
           h.rotation.y = Math.PI / 2;
           cg.add(h);
-        } else if (i % 6 === 3 && side === 1) {
+        } else if (i % 5 === 3 && side === 1) {
           const sera = createGreenhouse();
           sera.position.set(side * (ROAD_WIDTH / 2 + 12.2), 0, -6);
           cg.add(sera);
+        } else if (i % 4 === 0) {
+          const hay = createFieldHayStack();
+          hay.position.set(side * (ROAD_WIDTH / 2 + 11.4), 0, -7);
+          hay.rotation.y = (i % 2) * 0.45;
+          cg.add(hay);
         }
       }
 
       if (i % 3 === 0) {
-        const puddle = new THREE.Mesh(new THREE.CircleGeometry(1.0 + Math.random() * 0.45, 16), puddleMat);
+        const puddle = new THREE.Mesh(puddleGeo, puddleMat);
         puddle.rotation.x = -Math.PI / 2;
         puddle.position.set(LANE_X[i % 3], 0.035, -4);
         cg.add(puddle);
@@ -1314,21 +1536,70 @@
     damatGroup.visible = false;
     torsoGroup.add(damatGroup);
 
+    // School Uniform tiny right-chest logo (loads ./msal.png with clean fallback badge!)
+    const msalFallbackTex = (() => {
+      const c = document.createElement("canvas"); c.width = 128; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#0ea5e9";
+      ctx.beginPath(); ctx.arc(64, 64, 54, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 8; ctx.strokeStyle = "#f8fafc"; ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.font = "900 32px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("MSAL", 64, 66);
+      return new THREE.CanvasTexture(c);
+    })();
+    const msalLogoMat = new THREE.MeshBasicMaterial({ map: msalFallbackTex, transparent: true });
+    try {
+      const msalLoader = new THREE.TextureLoader();
+      msalLoader.load("./msal.png", (loadedTex) => {
+        msalLogoMat.map = loadedTex;
+        msalLogoMat.needsUpdate = true;
+      }, undefined, () => {});
+    } catch (e) {}
+    const msalLogoPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.16), msalLogoMat);
+    msalLogoPlane.position.set(0.18, 0.62, -0.315); // right chest corner!
+    msalLogoPlane.rotation.y = Math.PI;
+    msalLogoPlane.visible = false;
+    torsoGroup.add(msalLogoPlane);
+
+    // Single-piece continuous sculpted flowing Superman cape (vertex-wave cloth — ZERO split seams!)
     const capePivot = new THREE.Group();
-    capePivot.position.set(0, 0.78, 0.34);
-    const capeUpper = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.68, 0.04), capeMat);
-    capeUpper.position.set(0, -0.34, 0.06);
-    capeUpper.castShadow = true;
-    capePivot.add(capeUpper);
-    const capeLowerPivot = new THREE.Group();
-    capeLowerPivot.position.set(0, -0.66, 0.06);
-    const capeLower = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.76, 0.035), capeMat);
-    capeLower.position.set(0, -0.37, 0.03);
-    capeLower.castShadow = true;
-    capeLowerPivot.add(capeLower);
-    capePivot.add(capeLowerPivot);
+    capePivot.position.set(0, 0.8, 0.31);
+    const capeGeo = new THREE.PlaneGeometry(1.06, 1.48, 8, 12);
+    const capePos = capeGeo.attributes.position;
+    const capeBaseZ = new Float32Array(capePos.count);
+    for (let i = 0; i < capePos.count; i++) {
+      const lx = capePos.getX(i);
+      const ly = capePos.getY(i) - 0.74;
+      const normY = Math.min(1, Math.max(0, -ly / 1.48));
+      const taper = 0.66 + normY * 0.46;
+      const archZ = 0.04 + Math.pow(normY, 1.25) * 0.22;
+      capePos.setX(i, lx * taper);
+      capePos.setY(i, ly);
+      capePos.setZ(i, archZ);
+      capeBaseZ[i] = archZ;
+    }
+    capeGeo.computeVertexNormals();
+    const capeMesh = new THREE.Mesh(capeGeo, capeMat);
+    capeMesh.castShadow = true;
+    capePivot.add(capeMesh);
     capePivot.visible = false;
     torsoGroup.add(capePivot);
+
+    function animateCapeCloth(timeSec, flutterAmp, liftAngle) {
+      if (!capePivot.visible) return;
+      capePivot.rotation.x = -Math.abs(liftAngle);
+      const p = capeGeo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const y = p.getY(i);
+        const x = p.getX(i);
+        const normY = Math.min(1, Math.max(0, -y / 1.48));
+        const wave = Math.sin(timeSec * 8.5 - normY * 4.6 + x * 1.8) * flutterAmp * (normY * normY);
+        const billow = Math.cos(timeSec * 5.2 - normY * 2.8) * (flutterAmp * 0.45) * normY;
+        p.setZ(i, capeBaseZ[i] + wave + billow);
+      }
+      p.needsUpdate = true;
+    }
 
     // KO dizzy stars orbiting above head during DYING / GAMEOVER
     const koStarsGroup = new THREE.Group();
@@ -1433,14 +1704,14 @@
       document.querySelectorAll(".skin-btn").forEach(btn => {
         const active = btn.dataset.skin === skin;
         btn.className = active
-          ? "skin-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition bg-amber-500 text-slate-950 shadow-sm"
-          : "skin-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition text-slate-200 hover:bg-white/10";
+          ? "skin-btn relative flex items-center gap-2 rounded-xl px-2.5 py-2 text-left transition bg-amber-500 text-slate-950 ring-2 ring-amber-300 shadow-md"
+          : "skin-btn relative flex items-center gap-2 rounded-xl px-2.5 py-2 text-left transition bg-white/5 text-slate-200 hover:bg-white/12 border border-white/10";
       });
 
       // Reset all optional accessories & textures
       backpackGroup.visible = false; buttonsGroup.visible = false; glassesGroup.visible = false;
       superLogoPlane.visible = false; superBelt.visible = false; superTrunks.visible = false; capePivot.visible = false;
-      damatGroup.visible = false;
+      damatGroup.visible = false; msalLogoPlane.visible = false;
       shirtMat.map = cottonWhiteTex; shirtMat.color.setHex(0xffffff); shirtMat.needsUpdate = true;
       collarMat.color.setHex(0xe2e8f0);
       pantsMat.map = denimTex; pantsMat.color.setHex(0xffffff); pantsMat.needsUpdate = true;
@@ -1464,6 +1735,13 @@
         shoeMainMat.color.setHex(0xdc2626);
         superLogoPlane.visible = true; superBelt.visible = true; superTrunks.visible = true; capePivot.visible = true;
         playerBody.scale.setScalar(1.03);
+      } else if (skin === "school_uniform") {
+        shirtMat.map = null; shirtMat.color.setHex(0x111827); shirtMat.needsUpdate = true;
+        collarMat.color.setHex(0x1f2937);
+        pantsMat.map = null; pantsMat.color.setHex(0x1e293b); pantsMat.needsUpdate = true;
+        shoeMainMat.color.setHex(0x0f172a);
+        msalLogoPlane.visible = true;
+        playerBody.scale.setScalar(1.0);
       } else {
         playerBody.scale.setScalar(1.0);
       }
@@ -1471,6 +1749,8 @@
       return true;
     }
 
+    let classicSavedSkin = "teen";
+    let biomesReady = false;
     function applyMode(mode) {
       gameMode = mode;
       document.querySelectorAll(".mode-btn").forEach(btn => {
@@ -1479,6 +1759,20 @@
           ? "mode-btn flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow-sm"
           : "mode-btn flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition text-slate-200 hover:bg-white/10";
       });
+      const classicSel = document.getElementById("classic-skin-selector");
+      const catSel = document.getElementById("cat-skin-selector");
+      if (mode === "cat") {
+        if (selectedSkin !== "school_uniform") classicSavedSkin = selectedSkin;
+        if (classicSel) classicSel.classList.add("hidden");
+        if (catSel) { catSel.classList.remove("hidden"); catSel.classList.add("flex"); }
+        applySkin("school_uniform");
+        if (biomesReady) applyBiome(false);
+      } else {
+        if (classicSel) classicSel.classList.remove("hidden");
+        if (catSel) { catSel.classList.add("hidden"); catSel.classList.remove("flex"); }
+        applySkin(isSkinUnlocked(classicSavedSkin) ? classicSavedSkin : "teen");
+        if (biomesReady) applyBiome(false);
+      }
       if (typeof catGroup !== "undefined") catGroup.visible = (mode === "cat");
     }
 
@@ -1566,14 +1860,58 @@
     const donLegGeo = new THREE.BoxGeometry(0.36, 0.25, 0.23);
     const donSeamGeo = new THREE.BoxGeometry(0.24, 0.28, 0.255);
     const donRingGeo = new THREE.RingGeometry(0.64, 0.73, 16);
-    function createGreyDonMesh() {
+    // Crisp dirty green-stained sewer grey don texture (matching fabric weave + subtle mossy green stains)
+    const donSewerTex = (() => {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#b8c0cc";
+      ctx.fillRect(0, 0, 512, 512);
+      // Clean heather-grey cotton knit pattern
+      for (let y = 0; y < 512; y += 4) {
+        for (let x = 0; x < 512; x += 6) {
+          ctx.fillStyle = ((x + y) % 12 === 0) ? "rgba(255,255,255,0.14)" : "rgba(51,65,85,0.11)";
+          ctx.fillRect(x, y, 3, 2);
+        }
+      }
+      // Subtle seam stitching lines
+      ctx.strokeStyle = "rgba(71,85,105,0.38)";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([12, 8]);
+      ctx.strokeRect(18, 18, 476, 476);
+      ctx.setLineDash([]);
+      // Realistic mossy/olive sewer stains (cleanly blended, never muddy neon blobs)
+      const spots = [
+        { x: 110, y: 120, r: 95 }, { x: 390, y: 170, r: 105 },
+        { x: 240, y: 380, r: 115 }, { x: 80, y: 410, r: 78 }, { x: 430, y: 420, r: 85 }
+      ];
+      for (const s of spots) {
+        const gr = ctx.createRadialGradient(s.x, s.y, 10, s.x, s.y, s.r);
+        gr.addColorStop(0, "rgba(74, 168, 86, 0.56)");
+        gr.addColorStop(0.55, "rgba(48, 118, 56, 0.34)");
+        gr.addColorStop(1, "rgba(35, 82, 42, 0)");
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    })();
+    const donSewerMat = new THREE.MeshStandardMaterial({ map: donSewerTex, bumpMap: donFabricTex, bumpScale: 0.03, roughness: 0.8 });
+    const donSewerBandMat = new THREE.MeshStandardMaterial({ color: 0x264d30, roughness: 0.68 });
+    const donSewerGlowMat = new THREE.MeshBasicMaterial({ color: 0x86efac, transparent: true, opacity: 0.28, side: THREE.DoubleSide });
+
+    function createGreyDonMesh(dirty = false) {
       const g = new THREE.Group();
-      const band = new THREE.Mesh(donBandGeo, donBandMat); band.position.y = 0.28; g.add(band);
-      const body = new THREE.Mesh(donBodyGeo, donGrayMat); body.position.y = 0.04; g.add(body);
-      const legL = new THREE.Mesh(donLegGeo, donGrayMat); legL.position.set(-0.26, -0.2, 0); legL.rotation.z = 0.08; g.add(legL);
-      const legR = new THREE.Mesh(donLegGeo, donGrayMat); legR.position.set(0.26, -0.2, 0); legR.rotation.z = -0.08; g.add(legR);
+      const bMat = dirty ? donSewerBandMat : donBandMat;
+      const gMat = dirty ? donSewerMat : donGrayMat;
+      const rMat = dirty ? donSewerGlowMat : glowMat;
+      const band = new THREE.Mesh(donBandGeo, bMat); band.position.y = 0.28; g.add(band);
+      const body = new THREE.Mesh(donBodyGeo, gMat); body.position.y = 0.04; g.add(body);
+      const legL = new THREE.Mesh(donLegGeo, gMat); legL.position.set(-0.26, -0.2, 0); legL.rotation.z = 0.08; g.add(legL);
+      const legR = new THREE.Mesh(donLegGeo, gMat); legR.position.set(0.26, -0.2, 0); legR.rotation.z = -0.08; g.add(legR);
       const seam = new THREE.Mesh(donSeamGeo, donSeamMat); seam.position.set(0, 0, 0); g.add(seam);
-      const ring = new THREE.Mesh(donRingGeo, glowMat); ring.position.set(0, 0.04, 0); g.add(ring);
+      const ring = new THREE.Mesh(donRingGeo, rMat); ring.position.set(0, 0.04, 0); g.add(ring);
       g.scale.setScalar(1.06); return g;
     }
 
@@ -1855,6 +2193,657 @@
     }
 
     // ============================================================
+    // 7B. UNDERGROUND SEWER BIOME (HIGH-DETAIL TEXTURES, CURBS, PIPES, GREEN SLIME, GIANT RAT)
+    // ============================================================
+    function createSewerBrickMaps() {
+      const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      const b = document.createElement("canvas"); b.width = 512; b.height = 512;
+      const bctx = b.getContext("2d");
+      ctx.fillStyle = "#1c2220"; ctx.fillRect(0, 0, 512, 512);
+      bctx.fillStyle = "#222"; bctx.fillRect(0, 0, 512, 512);
+      const rows = 8, cols = 4, bh = 512 / rows, bw = 512 / cols;
+      for (let r = 0; r < rows; r++) {
+        const off = (r % 2) * (bw / 2);
+        for (let col = -1; col <= cols; col++) {
+          const x = col * bw + off + 4, y = r * bh + 4, w = bw - 8, h = bh - 8;
+          const v = 52 + ((r * 17 + col * 29) % 24);
+          const moss = Math.random() > 0.62 ? 18 : 0;
+          ctx.fillStyle = `rgb(${v}, ${v + 4 + moss}, ${v - 2})`;
+          ctx.fillRect(x, y, w, h);
+          bctx.fillStyle = `rgb(${150 + (v % 40)}, ${150 + (v % 40)}, ${150 + (v % 40)})`;
+          bctx.fillRect(x, y, w, h);
+          // Damp grime streaks
+          if (Math.random() > 0.55) {
+            ctx.fillStyle = "rgba(22, 101, 52, 0.28)";
+            ctx.fillRect(x + Math.random() * (w - 18), y, 10 + Math.random() * 14, h + 12);
+          }
+        }
+      }
+      // Subtle vertical water streaks
+      for (let i = 0; i < 12; i++) {
+        const gx = Math.random() * 512;
+        const grad = ctx.createLinearGradient(gx, 0, gx, 512);
+        grad.addColorStop(0, "rgba(15, 23, 20, 0.42)");
+        grad.addColorStop(0.6, "rgba(20, 83, 45, 0.25)");
+        grad.addColorStop(1, "rgba(15, 23, 20, 0)");
+        ctx.fillStyle = grad; ctx.fillRect(gx, 0, 12 + Math.random() * 20, 512);
+      }
+      const map = new THREE.CanvasTexture(c), bump = new THREE.CanvasTexture(b);
+      [map, bump].forEach(t => { t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1); });
+      return { map, bump };
+    }
+
+    function createSewerFloorMaps() {
+      const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#262f2b"; ctx.fillRect(0, 0, 512, 512);
+      // Wet concrete slabs & lane drainage seams
+      for (let y = 0; y < 512; y += 64) {
+        for (let x = 0; x < 512; x += 64) {
+          const v = 38 + Math.floor(Math.random() * 18);
+          ctx.fillStyle = `rgb(${v}, ${v + 8}, ${v + 3})`;
+          ctx.fillRect(x + 2, y + 2, 60, 60);
+        }
+      }
+      // Lane dividers (grime-stained yellow/green faded lines)
+      ctx.fillStyle = "rgba(134, 239, 172, 0.22)";
+      ctx.fillRect(168, 0, 10, 512);
+      ctx.fillRect(334, 0, 10, 512);
+      // Wet puddles
+      for (let i = 0; i < 8; i++) {
+        const px = Math.random() * 512, py = Math.random() * 512, pr = 24 + Math.random() * 44;
+        const g = ctx.createRadialGradient(px, py, 2, px, py, pr);
+        g.addColorStop(0, "rgba(34, 197, 94, 0.26)");
+        g.addColorStop(1, "rgba(20, 40, 28, 0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 14);
+      return tex;
+    }
+
+    const sewerBrickMaps = createSewerBrickMaps();
+    const sewerFloorTex = createSewerFloorMaps();
+    const sewerWallMat = new THREE.MeshStandardMaterial({ map: sewerBrickMaps.map, bumpMap: sewerBrickMaps.bump, bumpScale: 0.16, roughness: 0.72, metalness: 0.12 });
+    const sewerCurbMat = new THREE.MeshStandardMaterial({ color: 0x3b4440, roughness: 0.82, metalness: 0.08 });
+    const sewerFloorMat = new THREE.MeshStandardMaterial({ map: sewerFloorTex, roughness: 0.26, metalness: 0.22 });
+    const rustyPipeMat = new THREE.MeshStandardMaterial({ color: 0x5c3c28, roughness: 0.72, metalness: 0.58 });
+    const slimeMat = new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.85 });
+    const slimeGlowMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.55 });
+    const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+    const sewerGroup = new THREE.Group();
+    sewerGroup.visible = false;
+    scene.add(sewerGroup);
+
+    // Wide playable floor (3 lanes comfortably inside raised sidewalk curbs)
+    const sewerFloor = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 220), sewerFloorMat);
+    sewerFloor.rotation.x = -Math.PI / 2;
+    sewerFloor.position.set(0, 0, -82);
+    sewerFloor.receiveShadow = true;
+    sewerGroup.add(sewerFloor);
+
+    // Extra-wide raised sidewalks/curbs (impassable visual space!)
+    for (const side of [-1, 1]) {
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.85, 220), sewerCurbMat);
+      curb.position.set(side * 7.4, 0.425, -82);
+      curb.receiveShadow = true;
+      sewerGroup.add(curb);
+      const slimeStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 220), slimeGlowMat);
+      slimeStrip.rotation.x = -Math.PI / 2;
+      slimeStrip.position.set(side * 5.05, 0.03, -82);
+      sewerGroup.add(slimeStrip);
+    }
+
+    // Grand high-ceiling vaulted sewer tunnel (width 18.8m, peak height 16.9m!) — ZERO camera clipping!
+    const SEWER_CHUNK_COUNT = 14;
+    const SEWER_CHUNK_LEN = 14;
+    const sewerChunks = [];
+    const sewerStreams = [];
+
+    // Shared geometries & single shared arch material (massive FPS optimization!)
+    const swWallGeo = new THREE.BoxGeometry(0.7, 7.6, SEWER_CHUNK_LEN + 0.1);
+    const swArchGeo = new THREE.CylinderGeometry(9.4, 9.4, SEWER_CHUNK_LEN + 0.1, 18, 1, true, 0, Math.PI);
+    const swArchMat = new THREE.MeshStandardMaterial({ map: sewerBrickMaps.map, bumpMap: sewerBrickMaps.bump, bumpScale: 0.12, roughness: 0.78, side: THREE.BackSide });
+    const swRibGeo = new THREE.TorusGeometry(9.2, 0.34, 8, 22, Math.PI);
+    const swPipeGeo = new THREE.CylinderGeometry(0.46, 0.46, 2.8, 12);
+    const swRimGeo = new THREE.TorusGeometry(0.48, 0.09, 8, 12);
+    const swStreamGeo = new THREE.CylinderGeometry(0.24, 0.38, 2.8, 8);
+    const swPuddleGeo = new THREE.CircleGeometry(1.1, 14);
+    const swLampGeo = new THREE.SphereGeometry(0.36, 8, 8);
+
+    for (let i = 0; i < SEWER_CHUNK_COUNT; i++) {
+      const sg = new THREE.Group();
+      sg.position.z = 22 - i * SEWER_CHUNK_LEN;
+
+      for (const side of [-1, 1]) {
+        const wall = new THREE.Mesh(swWallGeo, sewerWallMat);
+        wall.position.set(side * 9.45, 3.8, 0);
+        sg.add(wall);
+      }
+
+      const arch = new THREE.Mesh(swArchGeo, swArchMat);
+      arch.rotation.z = Math.PI / 2;
+      arch.rotation.y = Math.PI / 2;
+      arch.position.set(0, 7.5, 0);
+      sg.add(arch);
+
+      const rib = new THREE.Mesh(swRibGeo, sewerCurbMat);
+      rib.position.set(0, 7.5, -SEWER_CHUNK_LEN / 2);
+      sg.add(rib);
+
+      if (i % 2 === 0) {
+        const side = (i % 4 === 0) ? -1 : 1;
+        const pipe = new THREE.Mesh(swPipeGeo, rustyPipeMat);
+        pipe.rotation.z = Math.PI / 2;
+        pipe.position.set(side * 8.1, 3.6, 0);
+        sg.add(pipe);
+        const rim = new THREE.Mesh(swRimGeo, rustyPipeMat);
+        rim.rotation.y = Math.PI / 2;
+        rim.position.set(side * 6.72, 3.6, 0);
+        sg.add(rim);
+        const stream = new THREE.Mesh(swStreamGeo, slimeMat);
+        stream.position.set(side * 6.72, 2.25, 0);
+        sg.add(stream);
+        sewerStreams.push(stream);
+        const puddle = new THREE.Mesh(swPuddleGeo, slimeMat);
+        puddle.rotation.x = -Math.PI / 2;
+        puddle.position.set(side * 6.72, 0.87, 0);
+        sg.add(puddle);
+      }
+
+      // Brighter warm work lamps overhead so tunnel feels open & atmospheric, never dark/cramped
+      if (i % 2 === 1) {
+        const lamp = new THREE.Mesh(swLampGeo, lampBulbMat);
+        lamp.position.set(0, 14.2, 0);
+        sg.add(lamp);
+      }
+
+      sewerGroup.add(sg);
+      sewerChunks.push(sg);
+    }
+
+    // Green Geyser Column used when erupting back up to the surface!
+    const geyserGroup = new THREE.Group();
+    const geyserCol = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.1, 14, 14, 1, true), slimeMat);
+    geyserCol.position.y = 6.5; geyserGroup.add(geyserCol);
+    const geyserRing = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.32, 8, 18), slimeMat);
+    geyserRing.rotation.x = Math.PI / 2; geyserRing.position.y = 0.2; geyserGroup.add(geyserRing);
+    geyserGroup.visible = false;
+    scene.add(geyserGroup);
+
+    // Rare Manhole Cover on sunlit village road (spawns at most 2 times per run!)
+    function createManholeMesh() {
+      const g = new THREE.Group();
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.14, 8, 22), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.72 }));
+      ring.rotation.x = Math.PI / 2; ring.position.y = 0.08; g.add(ring);
+      const pit = new THREE.Mesh(new THREE.CircleGeometry(1.12, 20), new THREE.MeshBasicMaterial({ color: 0x052e16 }));
+      pit.rotation.x = -Math.PI / 2; pit.position.y = 0.05; g.add(pit);
+      const glow = new THREE.Mesh(new THREE.RingGeometry(0.55, 1.05, 18), new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.65, side: THREE.DoubleSide }));
+      glow.rotation.x = -Math.PI / 2; glow.position.y = 0.07; g.add(glow);
+      // Lid tilted ajar beside the hole so it's unmistakably open!
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.06, 0.11, 18), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6, metalness: 0.78 }));
+      lid.position.set(1.05, 0.42, 0.25); lid.rotation.z = -0.82; g.add(lid);
+      return g;
+    }
+
+    // GIANT CORDON SEWER RAT (Replaces Actros truck underground!)
+    const ratFurMat = new THREE.MeshStandardMaterial({ color: 0x4b423b, roughness: 0.88 });
+    const ratDarkMat = new THREE.MeshStandardMaterial({ color: 0x2e2824, roughness: 0.9 });
+    const ratPinkMat = new THREE.MeshStandardMaterial({ color: 0xf4a9b8, roughness: 0.58 });
+    const ratEyeMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    function createGiantRat() {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.SphereGeometry(1.15, 16, 14), ratFurMat);
+      body.scale.set(0.95, 0.88, 1.95); body.position.set(0, 1.08, 0); body.castShadow = true; g.add(body);
+      const backHump = new THREE.Mesh(new THREE.SphereGeometry(1.0, 14, 12), ratDarkMat);
+      backHump.scale.set(0.9, 0.82, 1.35); backHump.position.set(0, 1.38, -0.2); g.add(backHump);
+      // Pointed snout facing +Z (toward Yiğit!)
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.76, 1.55, 12), ratFurMat);
+      head.rotation.x = Math.PI / 2; head.position.set(0, 1.06, 2.35); head.castShadow = true; g.add(head);
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), ratPinkMat);
+      nose.position.set(0, 1.04, 3.12); g.add(nose);
+      for (const sx of [-0.52, 0.52]) {
+        const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 12), ratPinkMat);
+        ear.rotation.x = Math.PI / 2; ear.position.set(sx, 1.66, 1.72); g.add(ear);
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), ratEyeMat);
+        eye.position.set(sx * 0.72, 1.28, 2.22); g.add(eye);
+      }
+      // Thick scaly dragging tail behind (-Z)
+      const tailPivot = new THREE.Group();
+      tailPivot.position.set(0, 0.65, -2.05);
+      const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.22, 2.8, 10), ratPinkMat);
+      tail.rotation.x = -Math.PI / 2 + 0.14; tail.position.set(0, 0.16, -1.35); tailPivot.add(tail);
+      g.add(tailPivot);
+      // 4 scurrying legs
+      const legs = [];
+      for (const lx of [-0.72, 0.72]) {
+        for (const lz of [-0.95, 1.05]) {
+          const lp = new THREE.Group();
+          lp.position.set(lx, 0.58, lz);
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.58, 0.42), ratDarkMat);
+          leg.position.y = -0.28; lp.add(leg);
+          const paw = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.16, 0.54), ratPinkMat);
+          paw.position.set(0, -0.54, 0.08); lp.add(paw);
+          g.add(lp); legs.push(lp);
+        }
+      }
+      g.userData.tailPivot = tailPivot;
+      g.userData.legs = legs;
+      return g;
+    }
+
+    // Painted PBR textures for sewer obstacles (zero flat colors, zero Z-fighting!)
+    const rustyMetalMaps = (() => {
+      const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      const b = document.createElement("canvas"); b.width = 512; b.height = 512;
+      const bctx = b.getContext("2d");
+      ctx.fillStyle = "#5a4234"; ctx.fillRect(0, 0, 512, 512);
+      bctx.fillStyle = "#888"; bctx.fillRect(0, 0, 512, 512);
+      // Brushed metal streaks
+      for (let i = 0; i < 420; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.1)";
+        ctx.fillRect(0, Math.random() * 512, 512, 2);
+      }
+      // Rust patches
+      for (let i = 0; i < 24; i++) {
+        const x = Math.random() * 512, y = Math.random() * 512, r = 18 + Math.random() * 52;
+        const gr = ctx.createRadialGradient(x, y, 4, x, y, r);
+        gr.addColorStop(0, "rgba(154, 52, 18, 0.65)");
+        gr.addColorStop(1, "rgba(124, 45, 18, 0)");
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      // Rivets along seams
+      for (let x = 24; x < 512; x += 64) {
+        for (const y of [28, 484]) {
+          ctx.fillStyle = "#292524"; ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#a8a29e"; ctx.beginPath(); ctx.arc(x - 2, y - 2, 3, 0, Math.PI * 2); ctx.fill();
+          bctx.fillStyle = "#eee"; bctx.beginPath(); bctx.arc(x, y, 7, 0, Math.PI * 2); bctx.fill();
+        }
+      }
+      const map = new THREE.CanvasTexture(c), bump = new THREE.CanvasTexture(b);
+      [map, bump].forEach(t => { t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; });
+      return { map, bump };
+    })();
+
+    const sewerHazardTex = (() => {
+      const c = document.createElement("canvas"); c.width = 512; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#eab308"; ctx.fillRect(0, 0, 512, 128);
+      ctx.fillStyle = "#18181b";
+      for (let x = -128; x < 640; x += 72) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 36, 0); ctx.lineTo(x - 28, 128); ctx.lineTo(x - 64, 128); ctx.closePath(); ctx.fill();
+      }
+      // Grime speckles
+      for (let i = 0; i < 320; i++) {
+        ctx.fillStyle = i % 3 === 0 ? "rgba(34,84,45,0.28)" : "rgba(0,0,0,0.18)";
+        ctx.fillRect(Math.random() * 512, Math.random() * 128, 4 + Math.random() * 10, 4 + Math.random() * 8);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    })();
+
+    const sewerBarrelTex = (() => {
+      const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#2d5a38"; ctx.fillRect(0, 0, 512, 512);
+      // Stamped horizontal metal drum ribs
+      for (const ry of [120, 256, 392]) {
+        ctx.fillStyle = "#1e3a24"; ctx.fillRect(0, ry - 14, 512, 28);
+        ctx.fillStyle = "#4ade80"; ctx.fillRect(0, ry - 4, 512, 5);
+      }
+      // Yellow hazard band in center
+      ctx.fillStyle = "#eab308"; ctx.fillRect(0, 186, 512, 138);
+      ctx.fillStyle = "#111827";
+      for (let x = -40; x < 560; x += 64) {
+        ctx.beginPath(); ctx.moveTo(x, 186); ctx.lineTo(x + 28, 186); ctx.lineTo(x + 4, 212); ctx.lineTo(x - 24, 212); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x, 298); ctx.lineTo(x + 28, 298); ctx.lineTo(x + 4, 324); ctx.lineTo(x - 24, 324); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = "#0f172a"; ctx.font = "900 44px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("ATIK!", 128, 270); ctx.fillText("ATIK!", 384, 270);
+      return new THREE.CanvasTexture(c);
+    })();
+
+    const sewerMetalMat = new THREE.MeshStandardMaterial({ map: rustyMetalMaps.map, bumpMap: rustyMetalMaps.bump, bumpScale: 0.1, roughness: 0.68, metalness: 0.45 });
+    const sewerHazardMat = new THREE.MeshStandardMaterial({ map: sewerHazardTex, roughness: 0.72, metalness: 0.15 });
+    const sewerBarrelMat = new THREE.MeshStandardMaterial({ map: sewerBarrelTex, roughness: 0.56, metalness: 0.35 });
+    const sewerBargeSideMat = new THREE.MeshStandardMaterial({ map: sewerBrickMaps.map, bumpMap: sewerBrickMaps.bump, bumpScale: 0.1, roughness: 0.76 });
+    const sewerBargeTopMat = new THREE.MeshStandardMaterial({ map: sewerFloorTex, roughness: 0.42, metalness: 0.18 });
+    const sewerSlimeSolidMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x15803d, emissiveIntensity: 0.45, roughness: 0.25 });
+
+    function createSewerLowBarrier() {
+      // Exact hitbox match: halfW=1.25 (total 2.5m), height=1.0m, grounded firmly on y=0
+      const g = new THREE.Group();
+      for (const sx of [-1.05, 1.05]) {
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.92), sewerCurbMat);
+        foot.position.set(sx, 0.12, 0); foot.castShadow = true; foot.receiveShadow = true; g.add(foot);
+      }
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 2.5, 16), sewerMetalMat);
+      pipe.rotation.z = Math.PI / 2; pipe.position.set(0, 0.54, 0); pipe.castShadow = true; g.add(pipe);
+      for (const sx of [-0.72, 0.72]) {
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.24, 16), sewerHazardMat);
+        ring.rotation.z = Math.PI / 2; ring.position.set(sx, 0.54, 0); g.add(ring);
+      }
+      return g;
+    }
+
+    function createSewerHighBarrier() {
+      // Exact hitbox match: clearanceY=1.65 (slide cleanly underneath!), total height=3.1m
+      const g = new THREE.Group();
+      for (const sx of [-1.22, 1.22]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.1, 0.28), sewerMetalMat);
+        post.position.set(sx, 1.55, 0); post.castShadow = true; g.add(post);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.46), sewerCurbMat);
+        base.position.set(sx, 0.08, 0); g.add(base);
+      }
+      // Solid overhead warning beam (bottom at y = 1.65, top at y = 2.65)
+      const board = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.98, 0.36), sewerHazardMat);
+      board.position.set(0, 2.14, 0); board.castShadow = true; g.add(board);
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 2.74, 14), sewerMetalMat);
+      pipe.rotation.z = Math.PI / 2; pipe.position.set(0, 2.86, 0); pipe.castShadow = true; g.add(pipe);
+      return g;
+    }
+
+    function createSewerBarge(withRamp = true) {
+      // Exact hitbox match: halfW=1.28 (2.56m), halfL=5.75 (11.5m), DECK_Y=3.28m
+      const g = new THREE.Group();
+      const DECK_Y = 3.28, HALF_L = 5.75;
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(2.56, DECK_Y, HALF_L * 2),
+        [sewerBargeSideMat, sewerBargeSideMat, sewerBargeTopMat, sewerBargeSideMat, sewerHazardMat, sewerHazardMat]
+      );
+      base.position.set(0, DECK_Y / 2, 0); base.castShadow = true; base.receiveShadow = true; g.add(base);
+      // Clean raised guard rails along left/right edges (no Z-fighting!)
+      for (const sx of [-1.2, 1.2]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, HALF_L * 2 - 0.1), sewerHazardMat);
+        rail.position.set(sx, DECK_Y + 0.07, 0); g.add(rail);
+      }
+      if (withRamp) {
+        // Flush directly against +Z face (HALF_L = 5.75), tip lands on floor at z = 5.75 + 6.5 = 12.25!
+        const ramp = createSolidWedgeRamp(2.52, DECK_Y, 6.5);
+        ramp.position.set(0, 0, HALF_L); g.add(ramp);
+      }
+      return g;
+    }
+
+    function createSewerBarrelBlock() {
+      // Exact hitbox match: halfW=1.12 (2.24m), halfL=2.3 (4.6m), topY=3.15m
+      const g = new THREE.Group();
+      const pallet = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.24, 4.6), sewerCurbMat);
+      pallet.position.set(0, 0.12, 0); pallet.castShadow = true; pallet.receiveShadow = true; g.add(pallet);
+      for (const sx of [-0.56, 0.56]) {
+        for (const sz of [-1.4, -0.45, 0.45, 1.4]) {
+          // Skip middle seam overlap: 2x3 tidy steel drum grid
+          if (Math.abs(sz) === 0.45) continue;
+        }
+        for (const sz of [-1.45, 0, 1.45]) {
+          const brl = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 2.84, 16), sewerBarrelMat);
+          brl.position.set(sx, 0.24 + 1.42, sz); brl.castShadow = true; g.add(brl);
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.045, 8, 16), sewerMetalMat);
+          rim.rotation.x = Math.PI / 2; rim.position.set(sx, 3.08, sz); g.add(rim);
+          const lid = new THREE.Mesh(new THREE.CircleGeometry(0.47, 14), sewerSlimeSolidMat);
+          lid.rotation.x = -Math.PI / 2; lid.position.set(sx, 3.105, sz); g.add(lid);
+        }
+      }
+      return g;
+    }
+
+    // ============================================================
+    // 7C. SCHOOL HALLWAY BIOME (KEDİ KOVALAMA MODU!)
+    // ============================================================
+    const schoolTileTex = (() => {
+      const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#2b3542"; ctx.fillRect(0, 0, 512, 512); // dark grout
+      for (let y = 0; y < 512; y += 64) {
+        for (let x = 0; x < 512; x += 64) {
+          ctx.fillStyle = ((x / 64 + y / 64) % 2 === 0) ? "#546273" : "#455261";
+          ctx.fillRect(x + 3, y + 3, 58, 58);
+        }
+      }
+      ctx.fillStyle = "rgba(226,232,240,0.22)";
+      ctx.fillRect(168, 0, 8, 512); ctx.fillRect(336, 0, 8, 512);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 14);
+      return tex;
+    })();
+    const schoolWallTex = (() => {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#a89f91"; ctx.fillRect(0, 0, 256, 320); // warm muted taupe upper wall
+      ctx.fillStyle = "#115e59"; ctx.fillRect(0, 320, 256, 14); // deep teal dado trim
+      ctx.fillStyle = "#3f6e6a"; ctx.fillRect(0, 334, 256, 178); // rich slate-teal lower wainscot
+      return new THREE.CanvasTexture(c);
+    })();
+    const schoolFloorMat = new THREE.MeshStandardMaterial({ map: schoolTileTex, roughness: 0.56, metalness: 0.05 });
+    const schoolWallMat = new THREE.MeshStandardMaterial({ map: schoolWallTex, roughness: 0.88 });
+    const schoolLockerMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.42, metalness: 0.35 });
+    const schoolLockerDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.5, metalness: 0.35 });
+    const schoolDoorMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.72 });
+    const schoolWindowMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
+    const schoolCeilMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.9 });
+    const schoolLightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const schoolBoardMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.82 });
+
+    const schoolGroup = new THREE.Group();
+    schoolGroup.visible = false;
+    scene.add(schoolGroup);
+
+    const schoolFloor = new THREE.Mesh(new THREE.PlaneGeometry(13.2, 220), schoolFloorMat);
+    schoolFloor.rotation.x = -Math.PI / 2; schoolFloor.position.set(0, 0, -82); schoolFloor.receiveShadow = true;
+    schoolGroup.add(schoolFloor);
+
+    const schoolCeiling = new THREE.Mesh(new THREE.PlaneGeometry(14.0, 220), schoolCeilMat);
+    schoolCeiling.rotation.x = Math.PI / 2; schoolCeiling.position.set(0, 15.6, -82);
+    schoolGroup.add(schoolCeiling);
+
+    const SCHOOL_CHUNK_COUNT = 14, SCHOOL_CHUNK_LEN = 14;
+    const schoolChunks = [];
+    const schWallGeo = new THREE.BoxGeometry(0.5, 15.6, SCHOOL_CHUNK_LEN + 0.1);
+    const schLockerGeo = new THREE.BoxGeometry(0.85, 3.3, 1.35);
+    const schDoorGeo = new THREE.BoxGeometry(0.2, 4.2, 2.2);
+    const schHandlePlateGeo = new THREE.BoxGeometry(0.08, 0.36, 0.12);
+    const schHandleGripGeo = new THREE.BoxGeometry(0.14, 0.08, 0.24);
+    const schHandleMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.28, metalness: 0.85 });
+    const schWinGeo = new THREE.BoxGeometry(0.18, 4.2, 4.4);
+    const schLightGeo = new THREE.BoxGeometry(2.8, 0.16, 1.1);
+    const schBoardGeo = new THREE.BoxGeometry(0.14, 1.8, 2.8);
+
+    for (let i = 0; i < SCHOOL_CHUNK_COUNT; i++) {
+      const sg = new THREE.Group();
+      sg.position.z = 22 - i * SCHOOL_CHUNK_LEN;
+      for (const side of [-1, 1]) {
+        const wall = new THREE.Mesh(schWallGeo, schoolWallMat);
+        wall.position.set(side * 6.85, 7.8, 0); sg.add(wall);
+      }
+      if (i % 2 === 0) {
+        const win = new THREE.Mesh(schWinGeo, schoolWindowMat);
+        win.position.set(-6.52, 7.0, 0); sg.add(win);
+        for (let k = -2; k <= 2; k++) {
+          const lkr = new THREE.Mesh(schLockerGeo, k % 2 === 0 ? schoolLockerMat : schoolLockerDarkMat);
+          lkr.position.set(6.18, 1.65, k * 1.48); sg.add(lkr);
+        }
+      } else {
+        const door = new THREE.Mesh(schDoorGeo, schoolDoorMat);
+        door.position.set(-6.52, 2.1, 0); sg.add(door);
+        const hPlate = new THREE.Mesh(schHandlePlateGeo, schHandleMat);
+        hPlate.position.set(-6.38, 1.95, 0.72); sg.add(hPlate);
+        const hGrip = new THREE.Mesh(schHandleGripGeo, schHandleMat);
+        hGrip.position.set(-6.32, 1.95, 0.64); sg.add(hGrip);
+        const board = new THREE.Mesh(schBoardGeo, schoolBoardMat);
+        board.position.set(6.52, 4.8, 0); sg.add(board);
+      }
+      const lamp = new THREE.Mesh(schLightGeo, schoolLightMat);
+      lamp.position.set(0, 15.42, 0); sg.add(lamp);
+      schoolGroup.add(sg);
+      schoolChunks.push(sg);
+    }
+
+    // School Obstacle Builders (exact matched hitboxes!)
+    function createFallenLocker() {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.92, 1.05), schoolLockerMat);
+      body.position.set(0, 0.46, 0); body.castShadow = true; g.add(body);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(2.48, 0.14, 0.2), schoolLockerDarkMat);
+      trim.position.set(0, 0.92, 0.25); g.add(trim);
+      return g;
+    }
+
+    function createSchoolDeskObstacle() {
+      const g = new THREE.Group();
+      const top = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.16, 1.0), woodMat);
+      top.position.set(0, 0.9, 0); top.castShadow = true; g.add(top);
+      for (const sx of [-1.05, 1.05]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 0.78), darkSteelMat);
+        leg.position.set(sx, 0.425, 0); g.add(leg);
+      }
+      return g;
+    }
+
+    // VERY RARE: Cute 3D sleeping student lying across the lane (jump right over!)
+    function createSleepingStudent() {
+      const g = new THREE.Group();
+      const stuBody = new THREE.Group();
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.44, 0.56), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.78 }));
+      torso.position.set(0, 0.28, 0); torso.castShadow = true; stuBody.add(torso);
+      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.36, 0.48), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.82 }));
+      legs.position.set(-0.82, 0.24, 0); stuBody.add(legs);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), skinMat);
+      head.position.set(0.7, 0.34, 0); head.castShadow = true; stuBody.add(head);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.295, 10, 8), hairMat);
+      hair.position.set(0.75, 0.42, 0); stuBody.add(hair);
+      // Tiny school bag pillow under head
+      const bag = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 0.52), schoolDoorMat);
+      bag.position.set(0.88, 0.11, 0); stuBody.add(bag);
+      g.add(stuBody);
+      return g;
+    }
+
+    function createSchoolHighBanner() {
+      const g = new THREE.Group();
+      for (const sx of [-1.22, 1.22]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.1, 0.18), darkSteelMat);
+        post.position.set(sx, 1.55, 0); g.add(post);
+      }
+      const board = new THREE.Mesh(new THREE.BoxGeometry(2.65, 1.0, 0.28), schoolBoardMat);
+      board.position.set(0, 2.15, 0); board.castShadow = true; g.add(board);
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.14, 0.32), sewerHazardMat);
+      strip.position.set(0, 1.72, 0); g.add(strip);
+      return g;
+    }
+
+    function createSchoolTableRow(withRamp = true) {
+      const g = new THREE.Group();
+      const DECK_Y = 3.28, HALF_L = 5.75;
+      const top = new THREE.Mesh(new THREE.BoxGeometry(2.56, 0.36, HALF_L * 2), woodMat);
+      top.position.set(0, DECK_Y - 0.18, 0); top.castShadow = true; top.receiveShadow = true; g.add(top);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(2.36, DECK_Y - 0.36, HALF_L * 2 - 0.2), schoolLockerDarkMat);
+      base.position.set(0, (DECK_Y - 0.36) / 2, 0); g.add(base);
+      if (withRamp) {
+        const ramp = createSolidWedgeRamp(2.52, DECK_Y, 6.5);
+        ramp.position.set(0, 0, HALF_L); g.add(ramp);
+      }
+      return g;
+    }
+
+    function createSchoolLockerBank() {
+      const g = new THREE.Group();
+      const bank = new THREE.Mesh(new THREE.BoxGeometry(2.24, 3.1, 4.5), schoolLockerMat);
+      bank.position.set(0, 1.55, 0); bank.castShadow = true; g.add(bank);
+      for (let sz = -1.6; sz <= 1.6; sz += 1.05) {
+        const door = new THREE.Mesh(new THREE.BoxGeometry(2.28, 2.7, 0.9), schoolLockerDarkMat);
+        door.position.set(0, 1.55, sz); g.add(door);
+      }
+      return g;
+    }
+
+    const runnerShirtMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.78 });
+    const runnerPantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+    const runnerBagMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.7 });
+    function createRollingCart() {
+      // Replaced with a real animated Running Student sprinting toward Yiğit (+Z)!
+      const g = new THREE.Group();
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.98, 0.56), runnerShirtMat);
+      torso.position.set(0, 1.65, 0); torso.castShadow = true; g.add(torso);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), skinMat);
+      head.position.set(0, 2.52, 0); head.castShadow = true; g.add(head);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.435, 10, 8), hairMat);
+      hair.position.set(0, 2.62, -0.06); g.add(hair);
+      for (const sx of [-0.14, 0.14]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), pupilMat);
+        eye.position.set(sx, 2.52, 0.38); g.add(eye);
+      }
+      const bag = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.74, 0.34), runnerBagMat);
+      bag.position.set(0, 1.72, -0.44); g.add(bag);
+
+      const legs = [], arms = [];
+      for (const sx of [-0.24, 0.24]) {
+        const lp = new THREE.Group(); lp.position.set(sx, 1.12, 0);
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.04, 0.34), runnerPantsMat);
+        leg.position.y = -0.52; leg.castShadow = true; lp.add(leg);
+        g.add(lp); legs.push(lp);
+      }
+      for (const sx of [-0.62, 0.62]) {
+        const ap = new THREE.Group(); ap.position.set(sx, 1.98, 0);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.82, 0.24), runnerShirtMat);
+        arm.position.y = -0.4; ap.add(arm);
+        g.add(ap); arms.push(ap);
+      }
+      g.userData.legs = legs;
+      g.userData.arms = arms;
+      return g;
+    }
+
+    biomesReady = true;
+    function applyBiome(sewerActive) {
+      if (!biomesReady) return;
+      const isSchool = (gameMode === "cat" && !sewerActive);
+      const isSurface = (!sewerActive && !isSchool);
+      skyDome.visible = isSurface;
+      roadMesh.visible = isSurface;
+      rareRoadSign.visible = isSurface;
+      for (const m of surfaceEnvMeshes) m.visible = isSurface;
+      for (const c of clouds) c.visible = isSurface;
+      for (const ch of sceneryChunks) ch.visible = isSurface;
+      sewerGroup.visible = sewerActive;
+      schoolGroup.visible = isSchool;
+      if (sewerActive) {
+        scene.fog.color.setHex(0x162d20);
+        scene.fog.density = 0.0095;
+        sunLight.intensity = 0.45;
+        hemiLight.color.setHex(0x86efac);
+        hemiLight.groundColor.setHex(0x1a2e22);
+        hemiLight.intensity = 1.25;
+        fillLight.color.setHex(0x6ee7b7);
+        fillLight.intensity = 0.92;
+        renderer.setClearColor(0x0d1f15);
+      } else if (isSchool) {
+        scene.fog.color.setHex(0x64748b);
+        scene.fog.density = 0.0068;
+        sunLight.intensity = 0.72;
+        hemiLight.color.setHex(0xf1f5f9);
+        hemiLight.groundColor.setHex(0x334155);
+        hemiLight.intensity = 0.78;
+        fillLight.color.setHex(0x93c5fd);
+        fillLight.intensity = 0.35;
+        renderer.setClearColor(0x475569);
+      } else {
+        scene.fog.color.setHex(0xdcc39b);
+        scene.fog.density = 0.0064;
+        sunLight.intensity = 1.25;
+        hemiLight.color.setHex(0xfff7e6);
+        hemiLight.groundColor.setHex(0x6b4223);
+        hemiLight.intensity = 0.96;
+        fillLight.color.setHex(0x93c5fd);
+        fillLight.intensity = 0.42;
+        renderer.setClearColor(0x8dbce2);
+      }
+    }
+
+    // ============================================================
     // 8. PARTICLE SYSTEM
     // ============================================================
     const particles = [];
@@ -1902,6 +2891,9 @@
     let catLane = 1, catX = 0, catTargetX = 0, catY = 0, catVelY = 0, catZ = -12, catGroundY = 0, catDuckBlend = 0, catRunCycle = 0;
     let catStumbleTimer = 0, catRespawnTimer = 0, catCaughtCount = 0, lastHudCat = -1;
     let catLaneCooldown = 0, catMeowTimer = 3.5;
+    let inSewer = false, sewerTransition = "", sewerTransTimer = 0, sewerTimer = 0, sewerDuration = 22;
+    let manholesSpawned = 0, postExitSafeTimer = 0, lastSewerExitDist = -999;
+    const manholes = [];
     let lastHudScore = -1, lastHudDons = -1, lastHudDist = -1, lastPuUpdate = 0, lastHudMult = false;
     const _camTarget = new THREE.Vector3();
 
@@ -1912,12 +2904,14 @@
       for (const o of obstacles) scene.remove(o.mesh);
       for (const c of coins) scene.remove(c.mesh);
       for (const p of puItems) scene.remove(p.mesh);
-      obstacles.length = 0; coins.length = 0; puItems.length = 0;
+      for (const mh of manholes) scene.remove(mh.mesh);
+      obstacles.length = 0; coins.length = 0; puItems.length = 0; manholes.length = 0;
+      geyserGroup.visible = false;
     }
 
     function addDonLine(laneIdx, startZ, count, y = 1.15, spacing = 2.6, arc = false) {
       for (let i = 0; i < count; i++) {
-        const m = createGreyDonMesh();
+        const m = createGreyDonMesh(inSewer);
         const py = arc ? y + Math.sin((i / (count - 1)) * Math.PI) * 2.2 : y;
         m.position.set(LANE_X[laneIdx], py, startZ - i * spacing);
         scene.add(m); coins.push({ mesh: m, lane: laneIdx, phase: i * 0.4 });
@@ -1944,15 +2938,93 @@
       return true;
     }
 
+    // Extra obstacle variety builders (100% matched to existing proven hitboxes!)
+    const pickupCabMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.3 });
+    const pickupWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42 });
+    const logBarkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.95 });
+    const logCutMat = new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.85 });
+
+    function createWoodLogBarrier() {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.5, 2.5, 14), [logBarkMat, logCutMat, logCutMat]);
+      trunk.rotation.z = Math.PI / 2; trunk.position.y = 0.48; trunk.castShadow = true; g.add(trunk);
+      const stub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.42, 8), logBarkMat);
+      stub.position.set(0.55, 0.86, 0.12); stub.rotation.z = -0.5; g.add(stub);
+      return g;
+    }
+
+    function createLemonCart() {
+      const g = new THREE.Group();
+      for (const sx of [-0.62, 0.62]) {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.72, 0.95), crateWoodMat);
+        box.position.set(sx, 0.36, 0); box.castShadow = true; g.add(box);
+        for (let lx = -0.36; lx <= 0.36; lx += 0.24) {
+          const lm = new THREE.Mesh(lemonSmallGeo, lx === 0 ? orangeMat : lemonMat);
+          lm.position.set(sx + lx, 0.82, (lx > 0 ? 0.1 : -0.1)); g.add(lm);
+        }
+      }
+      return g;
+    }
+
+    function createPickupTruck() {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.16, 1.05, 4.5), pickupWhiteMat);
+      body.position.set(0, 1.05, 0); body.castShadow = true; g.add(body);
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(2.04, 1.28, 1.85), pickupCabMat);
+      cab.position.set(0, 2.2, 0.75); cab.castShadow = true; g.add(cab);
+      const ws = new THREE.Mesh(new THREE.PlaneGeometry(1.82, 0.72), glassMat);
+      ws.position.set(0, 2.34, 1.69); g.add(ws);
+      // Wooden cargo sides with lemons in bed
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.62, 2.3), crateWoodMat);
+      bed.position.set(0, 1.86, -1.05); g.add(bed);
+      for (const wz of [-1.45, 1.45]) {
+        for (const sx of [-1.06, 1.06]) {
+          const w = makeWheel(0.48, 0.32); w.position.set(sx, 0.48, wz); g.add(w);
+        }
+      }
+      return g;
+    }
+
+    function createToxicSpillBarrier() {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.78, 0.72), sewerHazardMat);
+      base.position.y = 0.39; base.castShadow = true; g.add(base);
+      const goo = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.2, 0.86), sewerSlimeSolidMat);
+      goo.position.y = 0.84; g.add(goo);
+      return g;
+    }
+
     function spawnPattern() {
       const baseZ = -124, pattern = Math.random();
+
+      // Rarely spawn an open manhole cover on the surface village road ONLY (MAX 2 per run, HUGE gap after exiting!)
+      if (!inSewer && gameMode !== "cat" && manholesSpawned < 2) {
+        const canFirst = manholesSpawned === 0 && distance > 180 && Math.random() < 0.18;
+        const canSecond = manholesSpawned === 1 && distance > Math.max(540, lastSewerExitDist + 360) && Math.random() < 0.13;
+        if (canFirst || canSecond) {
+          const clearLanes = [0, 1, 2].filter(l => isLaneClearForStatic(l, baseZ, 22));
+          if (clearLanes.length > 0) {
+            const mLane = clearLanes[Math.floor(Math.random() * clearLanes.length)];
+            const mh = createManholeMesh();
+            mh.position.set(LANE_X[mLane], 0, baseZ);
+            scene.add(mh);
+            manholes.push({ mesh: mh, lane: mLane });
+            manholesSpawned++;
+            addDonLine((mLane + 1) % 3, baseZ + 2, 4, 1.15, 2.6);
+            return;
+          }
+        }
+      }
+
       if (pattern < 0.28) {
         const clearLanes = [0, 1, 2].filter(isLaneClearForActros);
         if (clearLanes.length > 0) {
           const truckLane = clearLanes[Math.floor(Math.random() * clearLanes.length)];
           const safeLane = (truckLane + 1 + Math.floor(Math.random() * 2)) % 3;
-          const m = createActrosTruck(); m.position.set(LANE_X[truckLane], 0, baseZ - 14); scene.add(m);
-          obstacles.push({ type: "actros", mesh: m, lane: truckLane, halfW: 1.25, halfL: 5.5, height: 3.6, topY: 3.6, speed: speed * 0.68 + 11, honked: false, hasRamp: false });
+          const isSchoolMode = (gameMode === "cat" && !inSewer);
+          const m = inSewer ? createGiantRat() : (isSchoolMode ? createRollingCart() : createActrosTruck());
+          m.position.set(LANE_X[truckLane], 0, baseZ - 14); scene.add(m);
+          obstacles.push({ type: "actros", isRat: inSewer, isCart: isSchoolMode, mesh: m, lane: truckLane, halfW: inSewer ? 1.18 : (isSchoolMode ? 1.08 : 1.25), halfL: inSewer ? 2.85 : (isSchoolMode ? 2.2 : 5.5), height: inSewer ? 2.35 : (isSchoolMode ? 2.8 : 3.6), topY: inSewer ? 2.35 : (isSchoolMode ? 2.8 : 3.6), speed: speed * (inSewer ? 0.62 : 0.68) + 10, honked: false, hasRamp: false });
           addDonLine(safeLane, baseZ + 2, 5, 1.15, 2.7);
           return;
         }
@@ -1962,14 +3034,16 @@
         if (clearLanes.length === 0) return;
         const trLane = clearLanes[Math.floor(Math.random() * clearLanes.length)];
         const withRamp = Math.random() > 0.15;
-        const m = createTrailer(withRamp); m.position.set(LANE_X[trLane], 0, baseZ); scene.add(m);
+        const m = inSewer ? createSewerBarge(withRamp) : (gameMode === "cat" ? createSchoolTableRow(withRamp) : createTrailer(withRamp));
+        m.position.set(LANE_X[trLane], 0, baseZ); scene.add(m);
         obstacles.push({ type: "trailer", mesh: m, lane: trLane, halfW: 1.28, halfL: 5.75, height: 3.28, topY: 3.28, speed: 0, hasRamp: withRamp, rampStartZ: 12.25, rampEndZ: 5.75 });
         addDonLine(trLane, baseZ + 4.5, 5, 4.35, 2.3);
       } else if (pattern < 0.74) {
         const clearLanes = [0, 1, 2].filter(l => isLaneClearForStatic(l, baseZ, 22));
         if (clearLanes.length === 0) return;
         const tLane = clearLanes[Math.floor(Math.random() * clearLanes.length)];
-        const t = createTractor(); t.position.set(LANE_X[tLane], 0, baseZ); scene.add(t);
+        const t = inSewer ? createSewerBarrelBlock() : (gameMode === "cat" ? createSchoolLockerBank() : (Math.random() < 0.42 ? createPickupTruck() : createTractor()));
+        t.position.set(LANE_X[tLane], 0, baseZ); scene.add(t);
         obstacles.push({ type: "tractor", mesh: t, lane: tLane, halfW: 1.12, halfL: 2.3, height: 3.12, topY: 3.15, speed: 0, hasRamp: false });
         addDonLine(tLane, baseZ + 4.5, 5, 2.0, 2.2, true);
         addDonLine((tLane + 1) % 3, baseZ + 2, 4, 1.15, 2.6);
@@ -1977,12 +3051,25 @@
         const clearLanes = [0, 1, 2].filter(l => isLaneClearForStatic(l, baseZ, 20));
         if (clearLanes.length === 0) return;
         const l1 = clearLanes.splice(Math.floor(Math.random() * clearLanes.length), 1)[0];
-        const b1 = createLowBarrier(); b1.position.set(LANE_X[l1], 0, baseZ); scene.add(b1);
-        obstacles.push({ type: "low", mesh: b1, lane: l1, halfW: 1.25, halfL: 0.65, height: 1.0, topY: 1.0, speed: 0, hasRamp: false });
+        let sleepingHit = false;
+        let b1;
+        if (inSewer) {
+          b1 = Math.random() < 0.5 ? createToxicSpillBarrier() : createSewerLowBarrier();
+        } else if (gameMode === "cat") {
+          const r = Math.random();
+          if (r < 0.08) { b1 = createSleepingStudent(); sleepingHit = true; }
+          else if (r < 0.58) b1 = createFallenLocker();
+          else b1 = createSchoolDeskObstacle();
+        } else {
+          b1 = Math.random() < 0.34 ? createWoodLogBarrier() : (Math.random() < 0.5 ? createLemonCart() : createLowBarrier());
+        }
+        b1.position.set(LANE_X[l1], 0, baseZ); scene.add(b1);
+        obstacles.push({ type: "low", isStudent: sleepingHit, mesh: b1, lane: l1, halfW: 1.25, halfL: 0.65, height: 1.0, topY: 1.0, speed: 0, hasRamp: false });
         addDonLine(l1, baseZ + 4, 5, 1.2, 2.0, true);
         if (clearLanes.length > 0) {
           const l2 = clearLanes[Math.floor(Math.random() * clearLanes.length)];
-          const b2 = createHighBarrier(); b2.position.set(LANE_X[l2], 0, baseZ); scene.add(b2);
+          const b2 = inSewer ? createSewerHighBarrier() : (gameMode === "cat" ? createSchoolHighBanner() : createHighBarrier());
+          b2.position.set(LANE_X[l2], 0, baseZ); scene.add(b2);
           obstacles.push({ type: "high", mesh: b2, lane: l2, halfW: 1.3, halfL: 0.45, height: 3.1, clearanceY: 1.65, speed: 0, hasRamp: false });
           addDonLine(l2, baseZ + 3, 3, 0.72, 2.5);
         }
@@ -2055,6 +3142,20 @@
     document.getElementById("btn-restart-pause").addEventListener("click", () => { sfx.unlock(); startGame(); });
     document.getElementById("btn-menu-pause").addEventListener("click", goMenu);
     document.getElementById("btn-menu").addEventListener("click", goMenu);
+    document.getElementById("btn-use-unlock").addEventListener("click", () => {
+      sfx.unlock();
+      const target = currentUnlockSkin;
+      document.getElementById("unlock-screen").classList.add("overlay-hidden");
+      currentUnlockSkin = null;
+      if (target) applySkin(target);
+      goMenu();
+      sfx.playLane();
+    });
+    document.getElementById("btn-close-unlock").addEventListener("click", () => {
+      document.getElementById("unlock-screen").classList.add("overlay-hidden");
+      currentUnlockSkin = null;
+      if (pendingUnlocks.length > 0) setTimeout(showNextUnlockModal, 180);
+    });
     document.querySelectorAll(".skin-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         sfx.unlock();
@@ -2076,6 +3177,13 @@
       coyoteTimer = 0; jumpBufferTimer = 0;
       speed = 23; distance = 0; score = 0; donsCollected = 0;
       spawnDistAccum = 0; nextSpawnDist = 14;
+      inSewer = false; sewerTransition = ""; sewerTransTimer = 0; sewerTimer = 0;
+      manholesSpawned = 0; postExitSafeTimer = 0; lastSewerExitDist = -999;
+      rareRoadSign.position.z = -165; nextRareSignDist = 520;
+      const fe = document.getElementById("biome-fade"); if (fe) fe.style.opacity = "0";
+      applyBiome(false);
+      pendingUnlocks.length = 0; currentUnlockSkin = null;
+      document.getElementById("unlock-screen").classList.add("overlay-hidden");
       powerups.magnet = 0; powerups.sneakers = 0; powerups.double = 0; shakeTime = 0;
 
       lastHudScore = -1; lastHudDons = -1; lastHudDist = -1; lastHudCat = -1; lastPuUpdate = 0; lastHudMult = false;
@@ -2113,6 +3221,7 @@
 
     function goMenu() {
       clearEntities(); gameState = "TITLE";
+      inSewer = false; sewerTransition = ""; postExitSafeTimer = 0; applyBiome(false);
       koStarsGroup.visible = false;
       catGroup.visible = (gameMode === "cat"); catShadow.visible = false;
       document.getElementById("hud-cat-pill").classList.add("hidden");
@@ -2243,14 +3352,11 @@
         leftLeg.rotation.x = 0; rightLeg.rotation.x = 0;
         leftLeg.userData.knee.rotation.x = 0; rightLeg.userData.knee.rotation.x = 0;
         leftLeg.userData.ankle.rotation.x = 0; rightLeg.userData.ankle.rotation.x = 0;
-        if (capePivot.visible) {
-          capePivot.rotation.x = -0.22 - Math.sin(titleOrbit * 5) * 0.08;
-          capeLowerPivot.rotation.x = -0.14 - Math.sin(titleOrbit * 6.5 - 0.8) * 0.1;
-        }
+        animateCapeCloth(now * 0.001, 0.14, 0.22);
         if (gameMode === "cat") {
           catGroup.visible = true;
-          catGroup.position.set(1.28, 0, 0.45);
-          catGroup.rotation.y = Math.PI - 0.35;
+          catGroup.position.set(1.28, 0, 0.25);
+          catGroup.rotation.y = 0.28;
           catBodyWrap.scale.set(1, 1, 1);
           catTailPivot.rotation.z = Math.sin(titleOrbit * 4) * 0.32;
           for (const l of catLegs) l.pivot.rotation.x = 0;
@@ -2315,10 +3421,7 @@
         leftLeg.userData.knee.rotation.x = easeOut * 0.35;
         rightLeg.userData.knee.rotation.x = easeOut * 0.18;
 
-        if (capePivot.visible) {
-          capePivot.rotation.x = -0.06 * easeOut;
-          capeLowerPivot.rotation.x = -0.04;
-        }
+        animateCapeCloth(now * 0.001, 0.05 * (1 - easeOut), 0.06);
 
         // Orbiting yellow KO stars above Yiğit's head once he slams onto the mud
         if (deathTimer >= 0.65) {
@@ -2330,9 +3433,12 @@
         shadowBlob.position.set(playerX, 0.04, player.position.z + 0.9);
         shadowBlob.scale.setScalar(1.35);
 
-        // Wider side-elevated orbit so Yiğit's ENTIRE body + KO stars + obstacle are fully visible
+        // Wider side-elevated orbit clamped cleanly inside the arched sewer vault so it never clips a wall!
         const orbitA = deathTimer * 0.32;
-        _camTarget.set(playerX + 5.6 + Math.sin(orbitA) * 1.1, 4.15, player.position.z + 6.4 + Math.cos(orbitA) * 0.8);
+        const dxCam = inSewer ? (playerX >= 0 ? -4.2 : 4.2) : 5.6 + Math.sin(orbitA) * 1.1;
+        const rawCamX = playerX + dxCam;
+        const clampedCamX = inSewer ? Math.max(-7.2, Math.min(7.2, rawCamX)) : rawCamX;
+        _camTarget.set(clampedCamX, inSewer ? 4.35 : 4.15, player.position.z + (inSewer ? 6.2 : 6.4) + Math.cos(orbitA) * 0.6);
         camera.position.lerp(_camTarget, Math.min(1, dt * 4.2));
         camera.lookAt(playerX, 0.55, player.position.z + 0.55);
         if (shakeTime > 0) {
@@ -2345,6 +3451,7 @@
         if (deathTimer >= 2.35) {
           gameState = "GAMEOVER";
           document.getElementById("gameover-screen").classList.remove("overlay-hidden");
+          if (pendingUnlocks.length > 0) setTimeout(showNextUnlockModal, 350);
         }
         renderer.render(scene, camera);
         return;
@@ -2352,7 +3459,9 @@
 
       if (gameState === "GAMEOVER") {
         koStarsGroup.rotation.y += dt * 2.8;
-        _camTarget.set(playerX + 6.0, 4.2, player.position.z + 6.8);
+        const rawGoX = playerX + (inSewer ? (playerX >= 0 ? -4.4 : 4.4) : 6.0);
+        const clampedGoX = inSewer ? Math.max(-7.2, Math.min(7.2, rawGoX)) : rawGoX;
+        _camTarget.set(clampedGoX, inSewer ? 4.4 : 4.2, player.position.z + 6.8);
         camera.position.lerp(_camTarget, Math.min(1, dt * 2.5));
         camera.lookAt(playerX, 0.55, player.position.z + 0.55);
         renderer.render(scene, camera);
@@ -2366,12 +3475,155 @@
       distance += dz * 0.65;
       score += dz * 0.55 * (powerups.double > 0 ? 2 : 1);
 
-      roadMaps.map.offset.y += dz * 0.027;
-      roadMaps.bump.offset.y += dz * 0.027;
+      if (postExitSafeTimer > 0) postExitSafeTimer = Math.max(0, postExitSafeTimer - dt);
 
-      for (const ch of sceneryChunks) {
-        ch.position.z += dz;
-        if (ch.position.z > 24) ch.position.z -= CHUNK_COUNT * CHUNK_LEN;
+      // Smooth multi-stage radial-fade Sewer Enter / Exit transitions (NO sudden pop/teleport!)
+      const fadeEl = document.getElementById("biome-fade");
+      if (sewerTransition === "enter") {
+        sewerTransTimer += dt;
+        if (sewerTransTimer < 0.46) {
+          // Stage 1: dive arms-up into the open manhole pit while camera peers downward
+          const t = sewerTransTimer / 0.46;
+          player.position.y = Math.sin(t * Math.PI) * 0.9 - t * t * 3.8;
+          playerBody.rotation.x = t * 0.55;
+          camera.position.y += (3.8 - camera.position.y) * Math.min(1, dt * 7);
+          camera.lookAt(playerX, -1.2, -1);
+          if (fadeEl) {
+            fadeEl.style.background = "radial-gradient(circle, rgba(22,101,52,0.94) 0%, rgba(5,18,10,0.99) 70%)";
+            fadeEl.style.opacity = String(Math.max(0, (t - 0.55) / 0.45));
+          }
+        } else {
+          if (!inSewer) {
+            clearEntities();
+            inSewer = true; sewerTimer = 0;
+            sewerDuration = 18 + Math.random() * 8;
+            applyBiome(true);
+            player.position.y = 6.2; playerY = 6.2; velY = -6;
+            playerBody.rotation.x = 0.25;
+            spawnDistAccum = 0; nextSpawnDist = 28;
+            sfx.playSplash();
+            spawnParticles(playerX, 0.45, 0, 0x4ade80, 18, 9);
+            showToast("LAĞIMA DÜŞTÜN! Farelerden kaç!", "text-emerald-300");
+          }
+          const t2 = Math.min(1, (sewerTransTimer - 0.46) / 0.62);
+          playerY = Math.max(0, 6.2 * (1 - t2 * t2));
+          player.position.y = playerY;
+          camera.position.y += (5.8 - camera.position.y) * Math.min(1, dt * 8);
+          camera.lookAt(playerX * 0.35, playerY + 1.4, -18);
+          if (fadeEl) fadeEl.style.opacity = String(Math.max(0, 1 - t2 * 1.65));
+          if (sewerTransTimer >= 1.08) {
+            sewerTransition = ""; playerBody.rotation.x = 0; playerY = 0; velY = 0;
+            if (fadeEl) fadeEl.style.opacity = "0";
+            spawnParticles(playerX, 0.2, 0, 0x4ade80, 14, 7);
+          }
+        }
+        renderer.render(scene, camera);
+        return;
+      }
+      if (sewerTransition === "exit") {
+        sewerTransTimer += dt;
+        geyserGroup.visible = true;
+        geyserGroup.position.set(playerX, 0, 0);
+        geyserGroup.rotation.y += dt * 7;
+        if (sewerTransTimer < 0.62) {
+          // Stage 1: green geyser erupts violently under Yiğit toward ceiling shaft
+          const t = sewerTransTimer / 0.62;
+          geyserGroup.scale.set(1 + Math.sin(t * Math.PI) * 0.5, 0.6 + t * 1.45, 1 + Math.sin(t * Math.PI) * 0.5);
+          player.position.y = t * t * 12.2;
+          playerBody.rotation.y += dt * 8;
+          if (Math.random() < 0.7) spawnParticles(playerX, Math.max(0.4, player.position.y - 0.6), 0, 0x4ade80, 3, 7);
+          camera.position.y += (Math.min(8.0, player.position.y + 3.0) - camera.position.y) * Math.min(1, dt * 7);
+          camera.lookAt(playerX * 0.35, player.position.y + 1.0, -14);
+          if (fadeEl) {
+            fadeEl.style.background = "radial-gradient(circle, rgba(220,252,231,0.96) 0%, rgba(16,185,129,0.94) 75%)";
+            fadeEl.style.opacity = String(Math.max(0, (t - 0.52) / 0.48));
+          }
+        } else {
+          if (inSewer) {
+            clearEntities();
+            inSewer = false;
+            applyBiome(false);
+            playerBody.rotation.y = 0;
+            playerY = 7.6; player.position.y = playerY;
+            lastSewerExitDist = distance;
+            spawnDistAccum = 0; nextSpawnDist = 48;
+            postExitSafeTimer = 2.4;
+            sfx.playSplash();
+            showToast("KARAYA ÇIKTIN!", "text-amber-300");
+          }
+          const t2 = Math.min(1, (sewerTransTimer - 0.62) / 0.78);
+          geyserGroup.visible = t2 < 0.35;
+          playerY = Math.max(0, 7.6 * (1 - t2 * t2));
+          player.position.y = playerY;
+          camera.position.y += (5.8 - camera.position.y) * Math.min(1, dt * 7);
+          camera.lookAt(playerX * 0.35, playerY + 1.4, -18);
+          if (fadeEl) fadeEl.style.opacity = String(Math.max(0, 1 - t2 * 1.55));
+          if (sewerTransTimer >= 1.4) {
+            sewerTransition = ""; playerY = 0; velY = 0; geyserGroup.visible = false;
+            if (fadeEl) fadeEl.style.opacity = "0";
+            spawnParticles(playerX, 0.25, 0, 0x4ade80, 16, 8);
+          }
+        }
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (inSewer) {
+        sewerFloorTex.offset.y += dz * (14 / 220);
+        for (const sg of sewerChunks) {
+          sg.position.z += dz;
+          if (sg.position.z > 28) sg.position.z -= SEWER_CHUNK_COUNT * SEWER_CHUNK_LEN;
+        }
+        for (let si = 0; si < sewerStreams.length; si++) {
+          sewerStreams[si].scale.x = 0.88 + Math.sin(now * 0.014 + si) * 0.16;
+          sewerStreams[si].scale.z = 0.88 + Math.cos(now * 0.016 + si) * 0.16;
+        }
+        sewerTimer += dt;
+        if (sewerTimer >= sewerDuration && playerY <= groundY + 0.5) {
+          sewerTransition = "exit";
+          sewerTransTimer = 0;
+          isSliding = false; slideTimer = 0;
+          sfx.playSplash();
+          spawnParticles(playerX, 0.3, 0, 0x4ade80, 22, 11);
+          showToast("LAĞIM SUYU PATLADI!", "text-emerald-300");
+          renderer.render(scene, camera);
+          return;
+        }
+      } else if (gameMode === "cat") {
+        schoolTileTex.offset.y += dz * (14 / 220);
+        for (const sg of schoolChunks) {
+          sg.position.z += dz;
+          if (sg.position.z > 28) sg.position.z -= SCHOOL_CHUNK_COUNT * SCHOOL_CHUNK_LEN;
+        }
+      } else {
+        roadMaps.map.offset.y += dz * (6 / 230);
+        roadMaps.bump.offset.y += dz * (6 / 230);
+        for (const ch of sceneryChunks) {
+          ch.position.z += dz;
+          if (ch.position.z > 24) ch.position.z -= CHUNK_COUNT * CHUNK_LEN;
+        }
+        // Move standalone RARE Çopurlu sign (only appears once every ~520m!)
+        rareRoadSign.position.z += dz;
+        if (rareRoadSign.position.z > 24 && distance >= nextRareSignDist) {
+          rareRoadSign.position.z = -185;
+          nextRareSignDist = distance + 520;
+        }
+      }
+
+      // Move & check rare Manhole Cover entry
+      for (let i = manholes.length - 1; i >= 0; i--) {
+        const mh = manholes[i];
+        mh.mesh.position.z += dz;
+        if (mh.mesh.position.z > 16) { scene.remove(mh.mesh); manholes.splice(i, 1); continue; }
+        if (!inSewer && Math.abs(playerX - mh.mesh.position.x) < 1.15 && Math.abs(mh.mesh.position.z) < 1.25 && playerY < 1.1) {
+          scene.remove(mh.mesh); manholes.splice(i, 1);
+          sewerTransition = "enter"; sewerTransTimer = 0;
+          isSliding = false; slideTimer = 0;
+          sfx.playSplash();
+          spawnParticles(playerX, 0.25, 0, 0x4ade80, 14, 7);
+          renderer.render(scene, camera);
+          return;
+        }
       }
 
       for (const k of ["magnet", "sneakers", "double"]) {
@@ -2393,7 +3645,19 @@
         o.mesh.position.z += dz + (o.speed * dt);
         if (o.type === "actros") {
           if (o.mesh.userData.wheels) for (const w of o.mesh.userData.wheels) w.rotation.x += dt * 16;
-          // Prevent Actros from ever driving through a parked obstacle in the same lane
+          if (o.isRat && o.mesh.userData.legs) {
+            const rc = now * 0.022;
+            o.mesh.userData.legs.forEach((lp, idx) => { lp.rotation.x = Math.sin(rc + idx * Math.PI * 0.5) * 0.72; });
+            if (o.mesh.userData.tailPivot) o.mesh.userData.tailPivot.rotation.y = Math.sin(rc * 0.7) * 0.32;
+          }
+          if (o.isCart && o.mesh.userData.legs) {
+            const sc = now * 0.018;
+            o.mesh.userData.legs[0].rotation.x = Math.sin(sc) * 0.78;
+            o.mesh.userData.legs[1].rotation.x = -Math.sin(sc) * 0.78;
+            o.mesh.userData.arms[0].rotation.x = -Math.sin(sc) * 0.82;
+            o.mesh.userData.arms[1].rotation.x = Math.sin(sc) * 0.82;
+          }
+          // Prevent Actros / giant rat from ever passing through a parked obstacle in the same lane
           for (let j = 0; j < obstacles.length; j++) {
             const other = obstacles[j];
             if (other !== o && other.lane === o.lane && other.mesh.position.z > o.mesh.position.z && (other.mesh.position.z - o.mesh.position.z) < 16) {
@@ -2401,7 +3665,10 @@
               break;
             }
           }
-          if (!o.honked && o.mesh.position.z > -64 && o.mesh.position.z < -8) { o.honked = true; sfx.playHorn(); }
+          if (!o.honked && o.mesh.position.z > -64 && o.mesh.position.z < -8) {
+            o.honked = true;
+            if (o.isRat) sfx.playRat(); else if (!o.isCart) sfx.playHorn();
+          }
         }
         if (o.mesh.position.z > 28) { scene.remove(o.mesh); obstacles.splice(i, 1); }
       }
@@ -2491,13 +3758,8 @@
         leftArm.userData.elbow.rotation.x = -1.15; rightArm.userData.elbow.rotation.x = -1.15;
       }
 
-      if (capePivot.visible) {
-        const capeWave = Math.sin(now * 0.015) * 0.16;
-        const speedLift = Math.min(0.92, 0.46 + (speed - 23) * 0.022 + (playerY > groundY + 0.2 ? 0.26 : 0));
-        // Negative X rotation lifts hanging cape toward +Z (strictly BEHIND Yiğit!)
-        capePivot.rotation.x = -(speedLift + capeWave * 0.45 + slideBlend * 0.25);
-        capeLowerPivot.rotation.x = -(0.22 + capeWave);
-      }
+      const capeLift = Math.min(0.95, 0.48 + (speed - 23) * 0.022 + (playerY > groundY + 0.2 ? 0.26 : 0) + slideBlend * 0.22);
+      animateCapeCloth(now * 0.001, 0.22 + Math.min(0.18, (speed - 23) * 0.01), capeLift);
 
       shadowBlob.position.set(playerX, groundY + 0.04, 0);
       shadowBlob.scale.setScalar(Math.max(0.45, 1 - (playerY - groundY) * 0.12));
@@ -2653,14 +3915,16 @@
       }
 
       const pHeight = isSliding ? 1.1 : 2.55;
-      for (const o of obstacles) {
-        const ox = o.mesh.position.x, oz = o.mesh.position.z;
-        if (Math.abs(playerX - ox) < o.halfW + 0.28 && Math.abs(oz) < o.halfL + 0.2) {
-          if (o.type === "low" && playerY < o.height - 0.14) { triggerGameOver("Saman balyasına takıldın!", o); return; }
-          if (o.type === "high" && playerY + pHeight > o.clearanceY && playerY < o.height) { triggerGameOver("Çopurlu tabelasına çarptın!", o); return; }
-          if (o.type === "actros" && playerY < o.height - 0.35) { triggerGameOver("Mercedes-Benz Actros sana çarptı!", o); return; }
-          if (o.type === "tractor" && playerY < o.topY - 1.15) { triggerGameOver("Köy traktörüne tosladın!", o); return; }
-          if (o.type === "trailer" && !(o.hasRamp && ridingRamp) && playerY < o.topY - 1.15) { triggerGameOver("Tır dorsesine çarptın!", o); return; }
+      if (postExitSafeTimer <= 0) {
+        for (const o of obstacles) {
+          const ox = o.mesh.position.x, oz = o.mesh.position.z;
+          if (Math.abs(playerX - ox) < o.halfW + 0.28 && Math.abs(oz) < o.halfL + 0.2) {
+            if (o.type === "low" && playerY < o.height - 0.14) { triggerGameOver(inSewer ? "Lağım borusuna takıldın!" : (o.isStudent ? "Yerde yatan öğrenciye takıldın!" : (gameMode === "cat" ? "Devrilmiş dolaba takıldın!" : "Saman balyasına takıldın!")), o); return; }
+            if (o.type === "high" && playerY + pHeight > o.clearanceY && playerY < o.height) { triggerGameOver(inSewer ? "Üst boruya kafanı çarptın!" : (gameMode === "cat" ? "Koridor panosuna çarptın!" : "Çopurlu tabelasına çarptın!"), o); return; }
+            if (o.type === "actros" && playerY < o.height - 0.35) { triggerGameOver(o.isRat ? "Dev lağım faresi seni kaptı!" : (o.isCart ? "Koşan öğrenciye çarptın!" : "Mercedes-Benz Actros sana çarptı!"), o); return; }
+            if (o.type === "tractor" && playerY < o.topY - 1.15) { triggerGameOver(inSewer ? "Paslı varillere tosladın!" : (gameMode === "cat" ? "Dolaplara tosladın!" : "Köy traktörüne tosladın!"), o); return; }
+            if (o.type === "trailer" && !(o.hasRamp && ridingRamp) && playerY < o.topY - 1.15) { triggerGameOver(inSewer ? "Lağım platformuna çarptın!" : (gameMode === "cat" ? "Okul masalarına çarptın!" : "Tır dorsesine çarptın!"), o); return; }
+          }
         }
       }
 
@@ -2693,11 +3957,15 @@
         }
       }
 
-      // Classic Subway Surfers elevated straight-down-the-lanes camera!
-      camera.position.x += (playerX * 0.45 - camera.position.x) * Math.min(1, dt * 12);
-      camera.position.y += (Math.max(5.4, playerY + 5.1) - camera.position.y) * Math.min(1, dt * 9);
-      camera.position.z = 8.2;
-      camera.lookAt(playerX * 0.35, playerY + 1.5, -18);
+      // Roomy elevated Subway Surfers camera — strictly clamped inside sewer vault AND school hallway ceiling!
+      const isIndoor = inSewer || gameMode === "cat";
+      const targetCamX = isIndoor ? Math.max(-2.1, Math.min(2.1, playerX * 0.32)) : playerX * 0.44;
+      camera.position.x += (targetCamX - camera.position.x) * Math.min(1, dt * 12);
+      const rawCamY = Math.max(5.6, playerY + 4.9);
+      const desiredCamY = inSewer ? Math.min(8.4, rawCamY) : (gameMode === "cat" ? Math.min(11.6, rawCamY) : rawCamY);
+      camera.position.y += (desiredCamY - camera.position.y) * Math.min(1, dt * 9);
+      camera.position.z = 8.9;
+      camera.lookAt(playerX * 0.35, Math.min(isIndoor ? 7.8 : 99, playerY + 1.5), -19);
 
       const targetFov = 56 + (speed - 23) * 0.38;
       if (Math.abs(camera.fov - targetFov) > 0.1) { camera.fov += (targetFov - camera.fov) * dt * 3; camera.updateProjectionMatrix(); }
