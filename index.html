@@ -126,13 +126,20 @@
       class="overlay-fade fixed inset-0 z-20 flex flex-col items-center justify-between p-4 sm:p-6 pointer-events-none"
       style="background: linear-gradient(180deg, rgba(15,23,42,0.5) 0%, rgba(15,23,42,0) 28%, rgba(15,23,42,0) 64%, rgba(15,23,42,0.72) 100%);">
 
-      <div class="w-full flex items-center justify-center pt-2 sm:pt-4">
-        <img id="title-logo" src="./logo.png" alt="Çopurlu Run"
-          class="max-h-24 sm:max-h-32 w-auto max-w-[85vw] object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)] select-none"
-          onerror="this.style.display='none'; var fb=document.getElementById('title-logo-fallback'); if(fb) fb.classList.remove('hidden');" />
-        <h1 id="title-logo-fallback" class="hidden title-shadow text-4xl sm:text-6xl font-black tracking-tight text-amber-50 leading-none text-center">
-          ÇOPURLU <span class="text-amber-400">RUN</span>
-        </h1>
+      <div class="w-full flex flex-col items-center pt-2 sm:pt-4">
+        <div class="relative inline-flex flex-col items-end">
+          <img id="title-logo" src="./logo.png" alt="Çopurlu Run"
+            class="max-h-24 sm:max-h-32 w-auto max-w-[85vw] object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)] select-none"
+            onerror="this.style.display='none'; var fb=document.getElementById('title-logo-fallback'); if(fb) fb.classList.remove('hidden');" />
+          <h1 id="title-logo-fallback" class="hidden title-shadow text-4xl sm:text-6xl font-black tracking-tight text-amber-50 leading-none text-center">
+            ÇOPURLU <span class="text-amber-400">RUN</span>
+          </h1>
+          <button id="btn-fullscreen" type="button" aria-label="Tam Ekran"
+            class="pointer-events-auto mt-1.5 glass-panel inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold text-slate-200 transition hover:bg-white/15 active:scale-95">
+            <i id="icon-fs" data-lucide="maximize-2" class="w-3 h-3"></i>
+            <span>Tam Ekran</span>
+          </button>
+        </div>
       </div>
 
       <div class="pointer-events-auto flex flex-col items-center gap-3 w-full max-w-sm pb-1 sm:pb-3">
@@ -1171,7 +1178,7 @@
 
     const roadMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(ROAD_WIDTH, 230),
-      new THREE.MeshStandardMaterial({ map: roadMaps.map, bumpMap: roadMaps.bump, bumpScale: 0.14, roughness: 0.84, metalness: 0.04 })
+      new THREE.MeshStandardMaterial({ color: 0xb0987f, map: roadMaps.map, bumpMap: roadMaps.bump, bumpScale: 0.14, roughness: 0.9, metalness: 0.03 })
     );
     roadMesh.rotation.x = -Math.PI / 2; roadMesh.position.set(0, 0, -90); roadMesh.receiveShadow = true;
     scene.add(roadMesh);
@@ -1374,12 +1381,7 @@
         }
       }
 
-      if (i % 3 === 0) {
-        const puddle = new THREE.Mesh(puddleGeo, puddleMat);
-        puddle.rotation.x = -Math.PI / 2;
-        puddle.position.set(LANE_X[i % 3], 0.035, -4);
-        cg.add(puddle);
-      }
+      // Distracting dark round road puddles removed for a cleaner village road
 
       scene.add(cg);
       sceneryChunks.push(cg);
@@ -3086,10 +3088,34 @@
     // ============================================================
     // 10. SNAPPY CONTROLS & AUDIO UPLOAD EVENTS
     // ============================================================
+    function isLaneSideBlocked(targetLane) {
+      const tx = LANE_X[targetLane];
+      for (let i = 0; i < obstacles.length; i++) {
+        const o = obstacles[i];
+        if (o.type === "trailer" || o.type === "tractor" || o.type === "actros") {
+          const oz = o.mesh.position.z;
+          // If obstacle is directly beside Yiğit and he is BELOW its roof surface, block side entry!
+          if (Math.abs(o.mesh.position.x - tx) < o.halfW + 0.5 && Math.abs(oz) < o.halfL + 0.45 && playerY < o.topY - 0.35) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
     function moveLane(dir) {
       if (gameState !== "PLAYING") return;
       const next = Math.max(0, Math.min(2, lane + dir));
-      if (next !== lane) { lane = next; targetX = LANE_X[lane]; sfx.playLane(); }
+      if (next === lane) return;
+      if (isLaneSideBlocked(next)) {
+        // Real Subway Surfers side-bump bounce — NEVER clip inside or teleport onto the roof!
+        shakeTime = Math.max(shakeTime, 0.14); shakeMag = 0.22;
+        playerX += dir * 0.38;
+        spawnParticles(playerX + dir * 0.45, playerY + 1.0, 0, 0xfef08a, 4, 4);
+        sfx.playStep();
+        return;
+      }
+      lane = next; targetX = LANE_X[lane]; sfx.playLane();
     }
     function doJump() { if (gameState === "PLAYING") jumpBufferTimer = 0.15; }
     function doSlide() {
@@ -3136,7 +3162,35 @@
 
     document.getElementById("btn-mute").addEventListener("click", () => { sfx.unlock(); updateMuteBtn(); });
     document.getElementById("btn-pause").addEventListener("click", togglePause);
-    document.getElementById("btn-play").addEventListener("click", () => { sfx.unlock(); startGame(); });
+    function enterFullscreen() {
+      try {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        }
+      } catch (e) {}
+    }
+    function toggleFullscreen() {
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } else {
+          enterFullscreen();
+        }
+      } catch (e) {}
+    }
+    function syncFsIcon() {
+      const icon = document.getElementById("icon-fs");
+      if (!icon) return;
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      icon.setAttribute("data-lucide", isFs ? "minimize-2" : "maximize-2");
+      if (window.lucide) window.lucide.createIcons();
+    }
+    document.addEventListener("fullscreenchange", syncFsIcon);
+    document.getElementById("btn-fullscreen").addEventListener("click", () => { sfx.unlock(); toggleFullscreen(); });
+    document.getElementById("btn-play").addEventListener("click", () => { sfx.unlock(); enterFullscreen(); startGame(); });
     document.getElementById("btn-retry").addEventListener("click", () => { sfx.unlock(); startGame(); });
     document.getElementById("btn-resume").addEventListener("click", togglePause);
     document.getElementById("btn-restart-pause").addEventListener("click", () => { sfx.unlock(); startGame(); });
@@ -3688,7 +3742,7 @@
                 }
               }
             }
-            if (Math.abs(oz) < o.halfL + 0.6 && playerY >= o.topY - 1.15) targetGround = Math.max(targetGround, o.topY);
+            if (Math.abs(oz) < o.halfL + 0.5 && playerY >= o.topY - 0.42) targetGround = Math.max(targetGround, o.topY);
           }
         }
       }
@@ -3922,8 +3976,8 @@
             if (o.type === "low" && playerY < o.height - 0.14) { triggerGameOver(inSewer ? "Lağım borusuna takıldın!" : (o.isStudent ? "Yerde yatan öğrenciye takıldın!" : (gameMode === "cat" ? "Devrilmiş dolaba takıldın!" : "Saman balyasına takıldın!")), o); return; }
             if (o.type === "high" && playerY + pHeight > o.clearanceY && playerY < o.height) { triggerGameOver(inSewer ? "Üst boruya kafanı çarptın!" : (gameMode === "cat" ? "Koridor panosuna çarptın!" : "Çopurlu tabelasına çarptın!"), o); return; }
             if (o.type === "actros" && playerY < o.height - 0.35) { triggerGameOver(o.isRat ? "Dev lağım faresi seni kaptı!" : (o.isCart ? "Koşan öğrenciye çarptın!" : "Mercedes-Benz Actros sana çarptı!"), o); return; }
-            if (o.type === "tractor" && playerY < o.topY - 1.15) { triggerGameOver(inSewer ? "Paslı varillere tosladın!" : (gameMode === "cat" ? "Dolaplara tosladın!" : "Köy traktörüne tosladın!"), o); return; }
-            if (o.type === "trailer" && !(o.hasRamp && ridingRamp) && playerY < o.topY - 1.15) { triggerGameOver(inSewer ? "Lağım platformuna çarptın!" : (gameMode === "cat" ? "Okul masalarına çarptın!" : "Tır dorsesine çarptın!"), o); return; }
+            if (o.type === "tractor" && playerY < o.topY - 0.42) { triggerGameOver(inSewer ? "Paslı varillere tosladın!" : (gameMode === "cat" ? "Dolaplara tosladın!" : "Köy traktörüne tosladın!"), o); return; }
+            if (o.type === "trailer" && !(o.hasRamp && ridingRamp) && playerY < o.topY - 0.42) { triggerGameOver(inSewer ? "Lağım platformuna çarptın!" : (gameMode === "cat" ? "Okul masalarına çarptın!" : "Tır dorsesine çarptın!"), o); return; }
           }
         }
       }
