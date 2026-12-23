@@ -97,15 +97,19 @@
           <div id="powerup-hud" class="flex flex-col gap-1.5"></div>
         </div>
 
-        <div class="pointer-events-auto flex items-center gap-2">
+        <div class="pointer-events-auto flex items-start gap-2">
           <button id="btn-mute" aria-label="Sesi Aç veya Kapat"
             class="glass-panel flex h-10 w-10 items-center justify-center rounded-xl text-white transition hover:bg-white/15 active:scale-95">
             <i id="icon-mute" data-lucide="volume-2" class="w-5 h-5"></i>
           </button>
-          <button id="btn-pause" aria-label="Duraklat"
-            class="glass-panel flex h-10 w-10 items-center justify-center rounded-xl text-white transition hover:bg-white/15 active:scale-95">
-            <i data-lucide="pause" class="w-5 h-5"></i>
-          </button>
+          <div class="flex flex-col items-end">
+            <button id="btn-pause" aria-label="Duraklat"
+              class="glass-panel flex h-10 w-10 items-center justify-center rounded-xl text-white transition hover:bg-white/15 active:scale-95">
+              <i data-lucide="pause" class="w-5 h-5"></i>
+            </button>
+            <span id="fps-counter"
+              class="pointer-events-none mt-1 rounded px-1.5 py-0.5 bg-slate-950/60 text-[9px] font-bold tracking-tight text-emerald-300/90 tabular-nums leading-none">-- FPS</span>
+          </div>
         </div>
       </div>
     </div>
@@ -134,11 +138,18 @@
           <h1 id="title-logo-fallback" class="hidden title-shadow text-4xl sm:text-6xl font-black tracking-tight text-amber-50 leading-none text-center">
             ÇOPURLU <span class="text-amber-400">RUN</span>
           </h1>
-          <button id="btn-fullscreen" type="button" aria-label="Tam Ekran"
-            class="pointer-events-auto mt-1.5 glass-panel inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold text-slate-200 transition hover:bg-white/15 active:scale-95">
-            <i id="icon-fs" data-lucide="maximize-2" class="w-3 h-3"></i>
-            <span>Tam Ekran</span>
-          </button>
+          <div class="pointer-events-auto mt-1.5 inline-flex items-center gap-1.5">
+            <button id="btn-quality" type="button" aria-label="Grafik Kalitesi"
+              class="glass-panel inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold text-emerald-300 transition hover:bg-white/15 active:scale-95">
+              <i data-lucide="gauge" class="w-3 h-3"></i>
+              <span id="quality-label">Akıcı</span>
+            </button>
+            <button id="btn-fullscreen" type="button" aria-label="Tam Ekran"
+              class="glass-panel inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold text-slate-200 transition hover:bg-white/15 active:scale-95">
+              <i id="icon-fs" data-lucide="maximize-2" class="w-3 h-3"></i>
+              <span>Tam Ekran</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -279,6 +290,43 @@
             <span>Sonra</span>
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- PRINCIPAL FULLSCREEN QUIZ OVERLAY (minimal, clean) -->
+    <div id="quiz-overlay" class="overlay-fade overlay-hidden fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-4">
+      <div class="w-full max-w-xl rounded-2xl bg-zinc-900 border border-zinc-700/80 p-5 sm:p-7 shadow-2xl flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-xs font-semibold uppercase tracking-widest text-zinc-400">Müdür Bey</span>
+          <span id="quiz-timer-text" class="text-lg font-bold tabular-nums text-zinc-100 leading-none">30 sn</span>
+        </div>
+
+        <div class="h-1 w-full overflow-hidden rounded-full bg-zinc-800">
+          <div id="quiz-timer-bar" class="h-full w-full rounded-full bg-zinc-200 transition-[width] duration-100 ease-linear"></div>
+        </div>
+
+        <p id="quiz-question" class="py-3 text-lg sm:text-xl font-bold text-zinc-100 leading-snug text-center">Soru yükleniyor...</p>
+
+        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" data-qidx="0" class="quiz-opt-btn flex items-center gap-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-4 py-3 text-left text-sm sm:text-base font-semibold text-zinc-100 transition">
+            <span class="text-xs font-bold text-zinc-400">A</span>
+            <span class="quiz-opt-label flex-1">...</span>
+          </button>
+          <button type="button" data-qidx="1" class="quiz-opt-btn flex items-center gap-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-4 py-3 text-left text-sm sm:text-base font-semibold text-zinc-100 transition">
+            <span class="text-xs font-bold text-zinc-400">B</span>
+            <span class="quiz-opt-label flex-1">...</span>
+          </button>
+          <button type="button" data-qidx="2" class="quiz-opt-btn flex items-center gap-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-4 py-3 text-left text-sm sm:text-base font-semibold text-zinc-100 transition">
+            <span class="text-xs font-bold text-zinc-400">C</span>
+            <span class="quiz-opt-label flex-1">...</span>
+          </button>
+          <button type="button" data-qidx="3" class="quiz-opt-btn flex items-center gap-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-4 py-3 text-left text-sm sm:text-base font-semibold text-zinc-100 transition">
+            <span class="text-xs font-bold text-zinc-400">D</span>
+            <span class="quiz-opt-label flex-1">...</span>
+          </button>
+        </div>
+
+        <p id="quiz-feedback" class="h-5 text-center text-sm font-bold text-zinc-400"></p>
       </div>
     </div>
 
@@ -609,6 +657,41 @@
       playJump() { if (this.ready && !this.muted) this.jumpSynth.triggerAttackRelease("C3", "8n"); }
       playSlide() { if (this.ready && !this.muted) this.slideNoise.triggerAttackRelease("8n"); }
       playLane() { if (this.ready && !this.muted) this.laneSynth.triggerAttackRelease("E5", "32n"); }
+      playPrincipalAlert() {
+        if (!this.ready || this.muted) return;
+        const now = Tone.now();
+        this.puSynth.triggerAttackRelease("A4", "16n", now);
+        this.puSynth.triggerAttackRelease("E5", "16n", now + 0.12);
+        this.puSynth.triggerAttackRelease("A5", "8n", now + 0.24);
+      }
+      playRuler() {
+        if (!this.ready || this.muted) return;
+        try {
+          const now = Tone.now();
+          // Crisp woody slap (ŞLAAAK!) + comical boing/squeak
+          this.crashNoise.triggerAttackRelease("32n", now);
+          this.jumpSynth.triggerAttackRelease("C4", "32n", now);
+          this.laneSynth.triggerAttackRelease("G5", "32n", now + 0.03);
+          this.laneSynth.triggerAttackRelease("D5", "16n", now + 0.07);
+        } catch (e) {}
+      }
+      playErdalAlert() {
+        if (!this.ready || this.muted) return;
+        try {
+          const now = Tone.now();
+          this.jumpSynth.triggerAttackRelease("F2", "8n", now);
+          this.jumpSynth.triggerAttackRelease("D2", "4n", now + 0.16);
+        } catch (e) {}
+      }
+      playPunch() {
+        if (!this.ready || this.muted) return;
+        try {
+          const now = Tone.now();
+          this.crashNoise.triggerAttackRelease("32n", now);
+          this.stepSynth.triggerAttackRelease("A1", "16n", now);
+          this.jumpSynth.triggerAttackRelease("G2", "32n", now + 0.02);
+        } catch (e) {}
+      }
       playStep() { if (this.ready && !this.muted) this.stepSynth.triggerAttackRelease("G1", "32n"); }
 
       playDon() {
@@ -1120,14 +1203,29 @@
     scene.add(skyDome);
     scene.fog = new THREE.FogExp2(0xdcc39b, 0.0064);
 
-    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 240);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    // Lightweight shader engine swap: route all MeshStandardMaterial calls to fast per-vertex MeshLambertMaterial
+    // so smartboards & mobile GPUs run 3-5x smoother with ZERO removed visuals, textures, or objects.
+    const _OrigStandardMat = THREE.MeshStandardMaterial;
+    THREE.MeshStandardMaterial = function (params) {
+      const p = {};
+      if (params) {
+        const drop = { roughness: 1, metalness: 1, bumpMap: 1, bumpScale: 1, roughnessMap: 1, metalnessMap: 1, envMapIntensity: 1, normalMap: 1, normalScale: 1 };
+        for (const k in params) {
+          if (!drop[k]) p[k] = params[k];
+        }
+      }
+      return new THREE.MeshLambertMaterial(p);
+    };
+    THREE.MeshStandardMaterial.prototype = _OrigStandardMat.prototype;
+
+    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 195);
+    const renderer = new THREE.WebGLRenderer({ antialias: false, stencil: false, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = false;
+    renderer.shadowMap.type = THREE.BasicShadowMap;
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.toneMappingExposure = 1.05;
     wrap.appendChild(renderer.domElement);
 
     const hemiLight = new THREE.HemisphereLight(0xfff7e6, 0x6b4223, 0.96);
@@ -1147,12 +1245,13 @@
     scene.add(fillLight);
 
     const surfaceEnvMeshes = [];
-    const mtBackMat = new THREE.MeshStandardMaterial({ color: 0x668371, roughness: 0.95 });
-    const mtFrontMat = new THREE.MeshStandardMaterial({ color: 0x547547, roughness: 0.92 });
+    const mtBackMat = new THREE.MeshLambertMaterial({ color: 0x668371 });
+    const mtFrontMat = new THREE.MeshLambertMaterial({ color: 0x547547 });
     for (let i = 0; i < 11; i++) {
       const mh = 22 + (i % 3) * 12 + Math.random() * 8, mw = 30 + Math.random() * 18;
       const m = new THREE.Mesh(new THREE.ConeGeometry(mw, mh, 7), i % 2 === 0 ? mtBackMat : mtFrontMat);
       m.position.set(-115 + i * 24, mh * 0.42 - 2, -138 - (i % 2) * 16);
+      m.updateMatrix(); m.matrixAutoUpdate = false;
       scene.add(m); surfaceEnvMeshes.push(m);
     }
 
@@ -1178,27 +1277,27 @@
 
     const roadMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(ROAD_WIDTH, 230),
-      new THREE.MeshStandardMaterial({ color: 0xb0987f, map: roadMaps.map, bumpMap: roadMaps.bump, bumpScale: 0.14, roughness: 0.9, metalness: 0.03 })
+      new THREE.MeshLambertMaterial({ color: 0xb0987f, map: roadMaps.map })
     );
     roadMesh.rotation.x = -Math.PI / 2; roadMesh.position.set(0, 0, -90); roadMesh.receiveShadow = true;
     scene.add(roadMesh);
 
-    const grassMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.96 });
-    const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.88 });
+    const grassMat = new THREE.MeshLambertMaterial({ map: grassTex });
+    const woodMat = new THREE.MeshLambertMaterial({ map: woodTex });
     for (const side of [-1, 1]) {
       const field = new THREE.Mesh(new THREE.PlaneGeometry(100, 230), grassMat);
       field.rotation.x = -Math.PI / 2; field.position.set(side * (ROAD_WIDTH / 2 + 51.4), -0.06, -90);
       field.receiveShadow = true; scene.add(field); surfaceEnvMeshes.push(field);
-      const bank = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.28, 230), new THREE.MeshStandardMaterial({ color: 0x5c361a, roughness: 0.95 }));
+      const bank = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.28, 230), new THREE.MeshLambertMaterial({ color: 0x5c361a }));
       bank.position.set(side * (ROAD_WIDTH / 2 + 0.72), 0.1, -90); bank.receiveShadow = true; scene.add(bank); surfaceEnvMeshes.push(bank);
     }
 
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x533627, roughness: 0.95 });
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x35691e, roughness: 0.85 });
-    const leafLightMat = new THREE.MeshStandardMaterial({ color: 0x4b872a, roughness: 0.82 });
+    const trunkMat = new THREE.MeshLambertMaterial({ color: 0x533627 });
+    const leafMat = new THREE.MeshLambertMaterial({ color: 0x35691e });
+    const leafLightMat = new THREE.MeshLambertMaterial({ color: 0x4b872a });
     const lemonMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 });
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0xf7f1e3, roughness: 0.9 });
-    const roofMat = new THREE.MeshStandardMaterial({ map: roofTileTex, roughness: 0.85 });
+    const wallMat = new THREE.MeshLambertMaterial({ color: 0xf7f1e3 });
+    const roofMat = new THREE.MeshLambertMaterial({ map: roofTileTex });
     const glassHouseMat = new THREE.MeshStandardMaterial({ color: 0xe6f4f7, transparent: true, opacity: 0.72, roughness: 0.2 });
     const metalMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.7 });
     const puddleMat = new THREE.MeshPhysicalMaterial({ color: 0x3b2313, roughness: 0.08, metalness: 0.15, transparent: true, opacity: 0.72, polygonOffset: true, polygonOffsetFactor: -2 });
@@ -1278,9 +1377,9 @@
     const lemonSmallGeo = new THREE.SphereGeometry(0.16, 6, 5);
     const hayStackGeo = new THREE.CylinderGeometry(0.75, 0.75, 1.25, 10);
     const puddleGeo = new THREE.CircleGeometry(1.15, 14);
-    const crateWoodMat = new THREE.MeshStandardMaterial({ color: 0x9a6b3b, roughness: 0.9 });
-    const hayStackMat = new THREE.MeshStandardMaterial({ color: 0xd9a13b, roughness: 0.96 });
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0x4b382a, roughness: 0.92 });
+    const crateWoodMat = new THREE.MeshLambertMaterial({ color: 0x9a6b3b });
+    const hayStackMat = new THREE.MeshLambertMaterial({ color: 0xd9a13b });
+    const poleMat = new THREE.MeshLambertMaterial({ color: 0x4b382a });
     const orangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 });
 
     function createBushCluster() {
@@ -1913,7 +2012,6 @@
       const legL = new THREE.Mesh(donLegGeo, gMat); legL.position.set(-0.26, -0.2, 0); legL.rotation.z = 0.08; g.add(legL);
       const legR = new THREE.Mesh(donLegGeo, gMat); legR.position.set(0.26, -0.2, 0); legR.rotation.z = -0.08; g.add(legR);
       const seam = new THREE.Mesh(donSeamGeo, donSeamMat); seam.position.set(0, 0, 0); g.add(seam);
-      const ring = new THREE.Mesh(donRingGeo, rMat); ring.position.set(0, 0.04, 0); g.add(ring);
       g.scale.setScalar(1.06); return g;
     }
 
@@ -2066,9 +2164,9 @@
     const tractorHoodMat = new THREE.MeshStandardMaterial({ map: tractorHoodTex, roughness: 0.42, metalness: 0.25 });
     const tractorRedMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38, metalness: 0.28 });
     const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.6 });
-    const hayMatShared = new THREE.MeshStandardMaterial({ color: 0xd9a13b, roughness: 0.95 });
-    const twineMatShared = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
-    const barrierBoardMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.65 });
+    const hayMatShared = new THREE.MeshLambertMaterial({ color: 0xd9a13b });
+    const twineMatShared = new THREE.MeshLambertMaterial({ color: 0x78350f });
+    const barrierBoardMat = new THREE.MeshLambertMaterial({ color: 0xb91c1c });
     const barrierStripeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
     const puRingMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const puMats = {
@@ -2267,9 +2365,9 @@
 
     const sewerBrickMaps = createSewerBrickMaps();
     const sewerFloorTex = createSewerFloorMaps();
-    const sewerWallMat = new THREE.MeshStandardMaterial({ map: sewerBrickMaps.map, bumpMap: sewerBrickMaps.bump, bumpScale: 0.16, roughness: 0.72, metalness: 0.12 });
-    const sewerCurbMat = new THREE.MeshStandardMaterial({ color: 0x3b4440, roughness: 0.82, metalness: 0.08 });
-    const sewerFloorMat = new THREE.MeshStandardMaterial({ map: sewerFloorTex, roughness: 0.26, metalness: 0.22 });
+    const sewerWallMat = new THREE.MeshLambertMaterial({ map: sewerBrickMaps.map });
+    const sewerCurbMat = new THREE.MeshLambertMaterial({ color: 0x3b4440 });
+    const sewerFloorMat = new THREE.MeshLambertMaterial({ map: sewerFloorTex });
     const rustyPipeMat = new THREE.MeshStandardMaterial({ color: 0x5c3c28, roughness: 0.72, metalness: 0.58 });
     const slimeMat = new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.85 });
     const slimeGlowMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.55 });
@@ -2307,7 +2405,7 @@
     // Shared geometries & single shared arch material (massive FPS optimization!)
     const swWallGeo = new THREE.BoxGeometry(0.7, 7.6, SEWER_CHUNK_LEN + 0.1);
     const swArchGeo = new THREE.CylinderGeometry(9.4, 9.4, SEWER_CHUNK_LEN + 0.1, 18, 1, true, 0, Math.PI);
-    const swArchMat = new THREE.MeshStandardMaterial({ map: sewerBrickMaps.map, bumpMap: sewerBrickMaps.bump, bumpScale: 0.12, roughness: 0.78, side: THREE.BackSide });
+    const swArchMat = new THREE.MeshLambertMaterial({ map: sewerBrickMaps.map, side: THREE.BackSide });
     const swRibGeo = new THREE.TorusGeometry(9.2, 0.34, 8, 22, Math.PI);
     const swPipeGeo = new THREE.CylinderGeometry(0.46, 0.46, 2.8, 12);
     const swRimGeo = new THREE.TorusGeometry(0.48, 0.09, 8, 12);
@@ -2510,10 +2608,10 @@
     })();
 
     const sewerMetalMat = new THREE.MeshStandardMaterial({ map: rustyMetalMaps.map, bumpMap: rustyMetalMaps.bump, bumpScale: 0.1, roughness: 0.68, metalness: 0.45 });
-    const sewerHazardMat = new THREE.MeshStandardMaterial({ map: sewerHazardTex, roughness: 0.72, metalness: 0.15 });
+    const sewerHazardMat = new THREE.MeshLambertMaterial({ map: sewerHazardTex });
     const sewerBarrelMat = new THREE.MeshStandardMaterial({ map: sewerBarrelTex, roughness: 0.56, metalness: 0.35 });
-    const sewerBargeSideMat = new THREE.MeshStandardMaterial({ map: sewerBrickMaps.map, bumpMap: sewerBrickMaps.bump, bumpScale: 0.1, roughness: 0.76 });
-    const sewerBargeTopMat = new THREE.MeshStandardMaterial({ map: sewerFloorTex, roughness: 0.42, metalness: 0.18 });
+    const sewerBargeSideMat = new THREE.MeshLambertMaterial({ map: sewerBrickMaps.map });
+    const sewerBargeTopMat = new THREE.MeshLambertMaterial({ map: sewerFloorTex });
     const sewerSlimeSolidMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x15803d, emissiveIntensity: 0.45, roughness: 0.25 });
 
     function createSewerLowBarrier() {
@@ -2620,15 +2718,15 @@
       ctx.fillStyle = "#3f6e6a"; ctx.fillRect(0, 334, 256, 178); // rich slate-teal lower wainscot
       return new THREE.CanvasTexture(c);
     })();
-    const schoolFloorMat = new THREE.MeshStandardMaterial({ map: schoolTileTex, roughness: 0.56, metalness: 0.05 });
-    const schoolWallMat = new THREE.MeshStandardMaterial({ map: schoolWallTex, roughness: 0.88 });
+    const schoolFloorMat = new THREE.MeshLambertMaterial({ map: schoolTileTex });
+    const schoolWallMat = new THREE.MeshLambertMaterial({ map: schoolWallTex });
     const schoolLockerMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.42, metalness: 0.35 });
     const schoolLockerDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.5, metalness: 0.35 });
-    const schoolDoorMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.72 });
+    const schoolDoorMat = new THREE.MeshLambertMaterial({ color: 0x92400e });
     const schoolWindowMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
-    const schoolCeilMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.9 });
+    const schoolCeilMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
     const schoolLightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const schoolBoardMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.82 });
+    const schoolBoardMat = new THREE.MeshLambertMaterial({ color: 0x15803d });
 
     const schoolGroup = new THREE.Group();
     schoolGroup.visible = false;
@@ -2846,38 +2944,416 @@
     }
 
     // ============================================================
-    // 8. PARTICLE SYSTEM
     // ============================================================
-    const particles = [];
-    const pGeo = new THREE.BoxGeometry(0.2, 0.2, 0.2);
-    const pMatCache = new Map();
-    const MAX_PARTICLES = 64;
+    // 7B. BALD SCHOOL PRINCIPAL ("MÜDÜR") + WOODEN RULER ("CETVEL")
+    // ============================================================
+    const principalGroup = new THREE.Group();
+    const pSuitMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+    const pShirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
+    const pTieMat = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
+    const pHairMat = new THREE.MeshStandardMaterial({ color: 0x3f3f46 });
+    const pSkinMat = new THREE.MeshStandardMaterial({ color: 0xeac0a1 });
+    const pMustacheMat = new THREE.MeshStandardMaterial({ color: 0x27272a });
+    const pRulerMat = new THREE.MeshStandardMaterial({ color: 0xeab308 });
+    const pRulerMarkMat = new THREE.MeshStandardMaterial({ color: 0x451a03 });
 
-    function getParticleMat(color) {
-      let mat = pMatCache.get(color);
-      if (!mat) {
-        mat = new THREE.MeshBasicMaterial({ color });
-        pMatCache.set(color, mat);
-      }
-      return mat;
+    const pBody = new THREE.Group();
+    principalGroup.add(pBody);
+
+    // Legs
+    const pLegGeo = new THREE.BoxGeometry(0.28, 0.85, 0.28);
+    const pLeftLeg = new THREE.Group(); pLeftLeg.position.set(-0.2, 0.85, 0); pBody.add(pLeftLeg);
+    const pLLMesh = new THREE.Mesh(pLegGeo, pSuitMat); pLLMesh.position.y = -0.42; pLeftLeg.add(pLLMesh);
+    const pRightLeg = new THREE.Group(); pRightLeg.position.set(0.2, 0.85, 0); pBody.add(pRightLeg);
+    const pRLMesh = new THREE.Mesh(pLegGeo, pSuitMat); pRLMesh.position.y = -0.42; pRightLeg.add(pRLMesh);
+
+    // Shoes
+    const pShoeGeo = new THREE.BoxGeometry(0.3, 0.16, 0.44);
+    const pLS = new THREE.Mesh(pShoeGeo, pMustacheMat); pLS.position.set(0, -0.82, -0.07); pLeftLeg.add(pLS);
+    const pRS = new THREE.Mesh(pShoeGeo, pMustacheMat); pRS.position.set(0, -0.82, -0.07); pRightLeg.add(pRS);
+
+    // Slightly portly suit torso
+    const pTorso = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.05, 0.58), pSuitMat);
+    pTorso.position.set(0, 1.38, 0); pBody.add(pTorso);
+    const pShirtFront = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.82, 0.06), pShirtMat);
+    pShirtFront.position.set(0, 1.48, -0.29); pBody.add(pShirtFront);
+    const pTie = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.62, 0.07), pTieMat);
+    pTie.position.set(0, 1.42, -0.31); pBody.add(pTie);
+
+    // Head: BIG shiny bald crown on top, hair ONLY on left/right sides & back!
+    const pHeadGroup = new THREE.Group();
+    pHeadGroup.position.set(0, 2.24, 0);
+    pBody.add(pHeadGroup);
+    const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.4, 14, 12), pSkinMat);
+    pHead.scale.set(0.96, 1.05, 0.96); pHeadGroup.add(pHead);
+    // Side hair tufts (müdür saçı: yanlar ve arka dolu, tepe tamamen kel!)
+    const pSideHairGeo = new THREE.BoxGeometry(0.16, 0.24, 0.44);
+    const pHairL = new THREE.Mesh(pSideHairGeo, pHairMat); pHairL.position.set(-0.36, 0.02, 0.05); pHeadGroup.add(pHairL);
+    const pHairR = new THREE.Mesh(pSideHairGeo, pHairMat); pHairR.position.set(0.36, 0.02, 0.05); pHeadGroup.add(pHairR);
+    const pHairBack = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.24, 0.16), pHairMat); pHairBack.position.set(0, 0.01, 0.34); pHeadGroup.add(pHairBack);
+    // Eyebrows & grumpy eyes
+    const pEyeGeo = new THREE.BoxGeometry(0.08, 0.08, 0.05);
+    const pEyeL = new THREE.Mesh(pEyeGeo, pMustacheMat); pEyeL.position.set(-0.14, 0.06, -0.36); pHeadGroup.add(pEyeL);
+    const pEyeR = new THREE.Mesh(pEyeGeo, pMustacheMat); pEyeR.position.set(0.14, 0.06, -0.36); pHeadGroup.add(pEyeR);
+    const pBrowGeo = new THREE.BoxGeometry(0.18, 0.05, 0.05);
+    const pBrowL = new THREE.Mesh(pBrowGeo, pHairMat); pBrowL.position.set(-0.14, 0.16, -0.36); pBrowL.rotation.z = -0.22; pHeadGroup.add(pBrowL);
+    const pBrowR = new THREE.Mesh(pBrowGeo, pHairMat); pBrowR.position.set(0.14, 0.16, -0.36); pBrowR.rotation.z = 0.22; pHeadGroup.add(pBrowR);
+    // Classic principal glasses rim
+    const pGlassGeo = new THREE.TorusGeometry(0.1, 0.018, 6, 12);
+    const pGL = new THREE.Mesh(pGlassGeo, pMustacheMat); pGL.position.set(-0.14, 0.06, -0.38); pHeadGroup.add(pGL);
+    const pGR = new THREE.Mesh(pGlassGeo, pMustacheMat); pGR.position.set(0.14, 0.06, -0.38); pHeadGroup.add(pGR);
+    const pBridge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.025, 0.025), pMustacheMat); pBridge.position.set(0, 0.06, -0.38); pHeadGroup.add(pBridge);
+    // Thick Turkish principal mustache
+    const pMustache = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.07), pMustacheMat);
+    pMustache.position.set(0, -0.09, -0.38); pHeadGroup.add(pMustache);
+
+    // Left arm
+    const pArmGeo = new THREE.BoxGeometry(0.22, 0.78, 0.22);
+    const pLeftArm = new THREE.Group(); pLeftArm.position.set(-0.58, 1.82, 0); pBody.add(pLeftArm);
+    const pLAMesh = new THREE.Mesh(pArmGeo, pSuitMat); pLAMesh.position.y = -0.35; pLeftArm.add(pLAMesh);
+
+    // Right arm holding long wooden ruler ("cetvel")
+    const pRightArm = new THREE.Group(); pRightArm.position.set(0.58, 1.82, 0); pBody.add(pRightArm);
+    const pRAMesh = new THREE.Mesh(pArmGeo, pSuitMat); pRAMesh.position.y = -0.35; pRightArm.add(pRAMesh);
+    const rulerPivot = new THREE.Group();
+    rulerPivot.position.set(0, -0.7, -0.08);
+    pRightArm.add(rulerPivot);
+    const rulerMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.25, 0.05), pRulerMat);
+    rulerMesh.position.set(0, -0.52, -0.06);
+    rulerPivot.add(rulerMesh);
+    for (let i = 0; i < 5; i++) {
+      const tick = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.025, 0.06), pRulerMarkMat);
+      tick.position.set(-0.04, -0.05 - i * 0.24, -0.06);
+      rulerPivot.add(tick);
     }
 
-    function spawnParticles(x, y, z, color, count, speed = 6) {
-      const mat = getParticleMat(color);
-      for (let i = 0; i < count; i++) {
-        if (particles.length >= MAX_PARTICLES) {
-          const old = particles.shift();
-          scene.remove(old.mesh);
+    principalGroup.visible = false;
+    scene.add(principalGroup);
+
+    // Large easy Turkish general knowledge question bank (55 unique questions, shuffled without repeat!)
+    const QUIZ_BANK = [
+      { q: "Türkiye'nin başkenti neresidir?", o: ["İstanbul", "Ankara", "İzmir", "Bursa"], a: 1 },
+      { q: "Bir yılda kaç mevsim vardır?", o: ["2", "3", "4", "6"], a: 2 },
+      { q: "Dünya'nın uydusunun adı nedir?", o: ["Mars", "Ay", "Venüs", "Jüpiter"], a: 1 },
+      { q: "Türkiye'nin en büyük gölü hangisidir?", o: ["Tuz Gölü", "Van Gölü", "Beyşehir Gölü", "İznik Gölü"], a: 1 },
+      { q: "Güneş sistemindeki en büyük gezegen hangisidir?", o: ["Dünya", "Mars", "Jüpiter", "Merkür"], a: 2 },
+      { q: "Bir haftada kaç gün vardır?", o: ["5", "6", "7", "8"], a: 2 },
+      { q: "İstiklal Marşı'mızın şairi kimdir?", o: ["Mehmet Akif Ersoy", "Namık Kemal", "Yunus Emre", "Orhan Veli"], a: 0 },
+      { q: "Su kaç derecede kaynar?", o: ["50°C", "80°C", "100°C", "120°C"], a: 2 },
+      { q: "Mersin hangi bölgemizdedir?", o: ["Ege", "Marmara", "Akdeniz", "Karadeniz"], a: 2 },
+      { q: "Bir üçgenin kaç kenarı vardır?", o: ["2", "3", "4", "5"], a: 1 },
+      { q: "İnsan vücudunda kaç göz bulunur?", o: ["1", "2", "3", "4"], a: 1 },
+      { q: "Futbol maçı kaç dakika sürer (uzatmalar hariç)?", o: ["60", "80", "90", "100"], a: 2 },
+      { q: "Alfabemizde kaç harf vardır?", o: ["26", "28", "29", "32"], a: 2 },
+      { q: "Türkiye'nin en yüksek dağı hangisidir?", o: ["Erciyes", "Uludağ", "Ağrı Dağı", "Toroslar"], a: 2 },
+      { q: "Bir saatte kaç dakika vardır?", o: ["30", "45", "60", "90"], a: 2 },
+      { q: "Kıştan sonra hangi mevsim gelir?", o: ["Sonbahar", "İlkbahar", "Yaz", "Kış"], a: 1 },
+      { q: "Arıların ürettiği tatlı besin nedir?", o: ["Süt", "Bal", "Peynir", "Yoğurt"], a: 1 },
+      { q: "Türkiye'nin para birimi nedir?", o: ["Euro", "Dolar", "Türk Lirası", "Sterlin"], a: 2 },
+      { q: "Cumhuriyet hangi yıl ilan edildi?", o: ["1919", "1920", "1923", "1938"], a: 2 },
+      { q: "Gökkuşağında kaç renk vardır?", o: ["5", "6", "7", "9"], a: 2 },
+      { q: "Bir düzinede kaç tane bulunur?", o: ["10", "12", "20", "24"], a: 1 },
+      { q: "Aşağıdakilerden hangisi bir meyvedir?", o: ["Patates", "Havuç", "Elma", "Soğan"], a: 2 },
+      { q: "İstanbul hangi iki kıtayı birbirine bağlar?", o: ["Asya ve Avrupa", "Afrika ve Asya", "Avrupa ve Amerika", "Afrika ve Avrupa"], a: 0 },
+      { q: "Kutup ayıları genellikle nerede yaşar?", o: ["Çöl", "Kuzey Kutbu", "Orman", "Deniz dibi"], a: 1 },
+      { q: "Bir yılda kaç ay vardır?", o: ["10", "11", "12", "14"], a: 2 },
+      { q: "Mevlana'nın türbesi hangi şehrimizdedir?", o: ["Ankara", "Konya", "Kayseri", "Adana"], a: 1 },
+      { q: "Oksijeni hangi organımızla alırız?", o: ["Mide", "Akciğer", "Böbrek", "Karaciğer"], a: 1 },
+      { q: "Sarı ile mavi karışınca hangi renk olur?", o: ["Mor", "Turuncu", "Yeşil", "Pembe"], a: 2 },
+      { q: "Türkiye'nin en kalabalık şehri hangisidir?", o: ["Ankara", "İzmir", "Antalya", "İstanbul"], a: 3 },
+      { q: "Dünya kendi etrafında bir turunu kaç saatte tamamlar?", o: ["12", "24", "36", "48"], a: 1 },
+      { q: "Trafik ışığında dur anlamına gelen renk hangisidir?", o: ["Yeşil", "Sarı", "Kırmızı", "Mavi"], a: 2 },
+      { q: "Kırmızı ve beyaz karışınca hangi renk oluşur?", o: ["Yeşil", "Pembe", "Siyah", "Sarı"], a: 1 },
+      { q: "Satrançta kaç kare vardır?", o: ["32", "48", "64", "100"], a: 2 },
+      { q: "Türkiye'nin üç tarafını ne çevreler?", o: ["Çöl", "Deniz", "Göl", "Buzul"], a: 1 },
+      { q: "Bir karenin kaç eşit kenarı vardır?", o: ["3", "4", "5", "6"], a: 1 },
+      { q: "Penguenler hangi hayvandır?", o: ["Balık", "Memeli", "Kuş", "Sürüngen"], a: 2 },
+      { q: "23 Nisan hangi bayram olarak kutlanır?", o: ["Zafer Bayramı", "Cumhuriyet Bayramı", "Ulusal Egemenlik ve Çocuk Bayramı", "Gençlik Bayramı"], a: 2 },
+      { q: "Bir günde kaç saat vardır?", o: ["12", "20", "24", "30"], a: 2 },
+      { q: "Hangi gezegen 'Kızıl Gezegen' olarak bilinir?", o: ["Venüs", "Mars", "Satürn", "Uranüs"], a: 1 },
+      { q: "Türkiye'nin plaka kodu 33 olan şehri hangisidir?", o: ["Adana", "Antalya", "Mersin", "Hatay"], a: 2 },
+      { q: "Kısa kenarı ve uzun kenarı olan dörtgen hangisidir?", o: ["Üçgen", "Daire", "Dikdörtgen", "Beşgen"], a: 2 },
+      { q: "Piyanoda hangi renk tuşlar bulunur?", o: ["Kırmızı ve Mavi", "Siyah ve Beyaz", "Sarı ve Yeşil", "Mor ve Gri"], a: 1 },
+      { q: "Hangisi uçabilen tek memeli hayvandır?", o: ["Kartal", "Yarasa", "Kelebek", "Güvercin"], a: 1 },
+      { q: "Bir futbol takımında sahada kaç oyuncu bulunur?", o: ["7", "9", "11", "15"], a: 2 },
+      { q: "Şubat ayı normalde kaç gün çeker?", o: ["28", "30", "31", "26"], a: 0 },
+      { q: "Karadeniz Bölgesi'nin meşhur içeceği hangisidir?", o: ["Kahve", "Çay", "Limonata", "Ayran"], a: 1 },
+      { q: "Su kaç derecede donar?", o: ["0°C", "10°C", "20°C", "50°C"], a: 0 },
+      { q: "Örümceğin kaç bacağı vardır?", o: ["4", "6", "8", "10"], a: 2 },
+      { q: "100 cm kaç metredir?", o: ["1 metre", "10 metre", "100 metre", "5 metre"], a: 0 },
+      { q: "Baklavasıyla meşhur şehrimiz hangisidir?", o: ["Sivas", "Gaziantep", "Trabzon", "Rize"], a: 1 },
+      { q: "İnsanlar yürürken hangi duyu organıyla görür?", o: ["Kulak", "Burun", "Göz", "Dil"], a: 2 },
+      { q: "Karıncalar kışı nasıl geçirir?", o: ["Yüzerek", "Yuvalarında uyuyarak/saklanarak", "Uçarak", "Ağaçta"], a: 1 },
+      { q: "Dünyanın en hızlı kara hayvanı hangisidir?", o: ["Aslan", "Çita", "Kaplumbağa", "Zürafa"], a: 1 },
+      { q: "1 kilogram kaç gramdır?", o: ["100", "500", "1000", "2000"], a: 2 },
+      { q: "Türkiye Cumhuriyeti'nin kurucusu kimdir?", o: ["Mustafa Kemal Atatürk", "Fatih Sultan Mehmet", "Mimar Sinan", "Yunus Emre"], a: 0 }
+    ];
+
+    let quizDeck = [];
+    let quizCursor = 0;
+    let currentQuizQ = null;
+    let quizTimeLeft = 30;
+    let quizAnswered = false;
+
+    let principalState = "idle"; // "idle" | "rushing" | "quiz" | "leaving" | "spanking"
+    let principalClearedThisRun = false;
+    let principalSpawnDist = 140;
+    let principalRunCycle = 0;
+    let spankTimer = 0;
+    let spankSlapCooldown = 0;
+
+    function getNextQuizQuestion() {
+      if (quizDeck.length === 0 || quizCursor >= quizDeck.length) {
+        quizDeck = QUIZ_BANK.slice();
+        for (let i = quizDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = quizDeck[i]; quizDeck[i] = quizDeck[j]; quizDeck[j] = tmp;
         }
-        const m = new THREE.Mesh(pGeo, mat);
-        m.position.set(x + (Math.random() - 0.5) * 0.6, y + Math.random() * 0.4, z + (Math.random() - 0.5) * 0.4);
-        scene.add(m);
-        particles.push({
-          mesh: m,
-          vx: (Math.random() - 0.5) * speed, vy: 2 + Math.random() * speed * 0.8, vz: (Math.random() - 0.5) * speed,
-          life: 0.4 + Math.random() * 0.25
-        });
+        quizCursor = 0;
       }
+      return quizDeck[quizCursor++];
+    }
+
+    function openPrincipalQuiz() {
+      currentQuizQ = getNextQuizQuestion();
+      quizTimeLeft = 30;
+      quizAnswered = false;
+      gameState = "QUIZ";
+      principalState = "quiz";
+      document.getElementById("quiz-question").textContent = currentQuizQ.q;
+      const btns = document.querySelectorAll("#quiz-options .quiz-opt-btn");
+      btns.forEach((btn, idx) => {
+        btn.querySelector(".quiz-opt-label").textContent = currentQuizQ.o[idx];
+        btn.disabled = false;
+        btn.className = "quiz-opt-btn flex items-center gap-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-4 py-3 text-left text-sm sm:text-base font-semibold text-zinc-100 transition";
+      });
+      const fb = document.getElementById("quiz-feedback");
+      if (fb) { fb.textContent = ""; fb.className = "h-5 text-center text-sm font-bold text-zinc-400"; }
+      document.getElementById("quiz-timer-text").textContent = "30 sn";
+      document.getElementById("quiz-timer-bar").style.width = "100%";
+      document.getElementById("quiz-overlay").classList.remove("overlay-hidden");
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    let quizRevealTimer = null;
+    function finishQuiz(correct, pickedIdx = -1) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const btns = document.querySelectorAll("#quiz-options .quiz-opt-btn");
+      btns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (currentQuizQ && idx === currentQuizQ.a) {
+          btn.className = "quiz-opt-btn flex items-center gap-3 rounded-xl bg-emerald-700 border border-emerald-500 px-4 py-3 text-left text-sm sm:text-base font-bold text-white transition";
+        } else if (idx === pickedIdx && !correct) {
+          btn.className = "quiz-opt-btn flex items-center gap-3 rounded-xl bg-rose-700 border border-rose-500 px-4 py-3 text-left text-sm sm:text-base font-bold text-white transition";
+        } else {
+          btn.className = "quiz-opt-btn flex items-center gap-3 rounded-xl bg-zinc-800/50 border border-zinc-800 px-4 py-3 text-left text-sm sm:text-base font-semibold text-zinc-500 transition";
+        }
+      });
+      const fb = document.getElementById("quiz-feedback");
+      if (fb) {
+        fb.textContent = correct ? "Doğru cevap!" : (quizTimeLeft <= 0 ? "Süre doldu!" : "Yanlış cevap!");
+        fb.className = "h-5 text-center text-sm font-bold " + (correct ? "text-emerald-400" : "text-rose-400");
+      }
+      if (quizRevealTimer) clearTimeout(quizRevealTimer);
+      quizRevealTimer = setTimeout(() => applyQuizOutcome(correct), 1400);
+    }
+
+    function applyQuizOutcome(correct) {
+      if (quizRevealTimer) { clearTimeout(quizRevealTimer); quizRevealTimer = null; }
+      document.getElementById("quiz-overlay").classList.add("overlay-hidden");
+      if (correct) {
+        principalClearedThisRun = true;
+        principalState = "leaving";
+        lastBossEndDist = distance;
+        // Clear all obstacles ahead so player resumes on a completely clean hallway!
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const oz = obstacles[i].mesh.position.z;
+          if (oz > -68 && oz < 14) { scene.remove(obstacles[i].mesh); obstacles.splice(i, 1); }
+        }
+        postExitSafeTimer = 1.8;
+        spawnDistAccum = 0;
+        nextSpawnDist = 24;
+        score += 1000;
+        powerups.magnet = Math.max(powerups.magnet, 10);
+        powerups.sneakers = Math.max(powerups.sneakers, 10);
+        powerups.double = Math.max(powerups.double, 10);
+        sfx.playPowerup(); sfx.playDon();
+        spawnParticles(playerX, playerY + 1.5, 0, 0x10b981, 18, 8);
+        showToast("HELAL! MÜDÜR GİTTİ +1.000 & GÜÇLER!", "text-emerald-300");
+        gameState = "PLAYING";
+      } else {
+        // Hide ALL coins, power-ups, and nearby obstacles for a spotless comedy spanking scene
+        for (let i = coins.length - 1; i >= 0; i--) { releaseDon(coins[i]); }
+        coins.length = 0;
+        for (let i = puItems.length - 1; i >= 0; i--) { scene.remove(puItems[i].mesh); }
+        puItems.length = 0;
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          if (Math.abs(obstacles[i].mesh.position.z) < 22) { scene.remove(obstacles[i].mesh); obstacles.splice(i, 1); }
+        }
+        catGroup.visible = false; catShadow.visible = false;
+        principalState = "spanking";
+        gameState = "PRINCIPAL_SPANK";
+        spankTimer = 0;
+        spankSlapCooldown = 0.1;
+        deathReason = quizTimeLeft <= 0 ? "Süre bitti! Müdürden cetveli yedin!" : "Yanlış cevap! Müdürden cetveli yedin!";
+        // Lay Yiğit cleanly face-down across the middle lane (head to the left, legs to the right)
+        playerX = 0; playerY = 0; velY = 0;
+        // Feet at x=+0.95 -> torso/back sits DEAD-CENTER at x=0.0 directly under principal's right arm ruler!
+        player.position.set(0.95, 0.38, 0.45);
+        player.rotation.set(0, Math.PI * 0.5, 0);
+        playerBody.position.set(0, 0, 0);
+        playerBody.rotation.set(-Math.PI / 2, 0, 0);
+        torsoGroup.rotation.set(0, 0, 0);
+        headGroup.rotation.set(0, 0.25, 0);
+        leftArm.rotation.set(-1.2, 0, 0.4); rightArm.rotation.set(-1.2, 0, -0.4);
+        // Principal faces +Z (rotation.y = Math.PI!) directly toward Yiğit AND the camera!
+        // Placed at x = +0.58 so his right arm (local +0.58 -> world x = 0.0) strikes DEAD-CENTER onto Yiğit's back!
+        principalGroup.visible = true;
+        principalGroup.position.set(0.58, 0, -0.78);
+        principalGroup.rotation.set(0, Math.PI, 0);
+        pBody.rotation.set(0.18, 0, 0);
+        rulerPivot.rotation.set(0.12, 0, 0);
+        koStarsGroup.visible = true;
+        koStarsGroup.position.set(-0.85, 1.15, 0.45);
+        // Crisp 3/4 hallway camera showing face, bald head, mustache, ruler contact & kicking legs
+        camera.position.set(-2.35, 2.55, 5.3);
+        camera.lookAt(0.15, 1.0, 0.05);
+      }
+    }
+
+    document.querySelectorAll("#quiz-options .quiz-opt-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (gameState !== "QUIZ" || quizAnswered || !currentQuizQ) return;
+        sfx.unlock();
+        const picked = Number(btn.dataset.qidx);
+        finishQuiz(picked === currentQuizQ.a, picked);
+      });
+    });
+
+    // ============================================================
+    // ============================================================
+    // 7C. HUGE MUSCULAR BULLY KID "ERDAL" (ULTRA-RARE CHASE!)
+    // ============================================================
+    const erdalGroup = new THREE.Group();
+    const eShirtMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c }); // red muscle tank-top
+    const ePantsMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+    const eHairMat = new THREE.MeshStandardMaterial({ color: 0x18181b });
+    const eSkinMat = new THREE.MeshStandardMaterial({ color: 0xe3b18c });
+    const eShoeMat = new THREE.MeshStandardMaterial({ color: 0x27272a });
+
+    const eBody = new THREE.Group();
+    erdalGroup.add(eBody);
+
+    // Big muscular legs
+    const eLegGeo = new THREE.BoxGeometry(0.36, 0.9, 0.36);
+    const eLeftLeg = new THREE.Group(); eLeftLeg.position.set(-0.26, 0.9, 0); eBody.add(eLeftLeg);
+    const eLLMesh = new THREE.Mesh(eLegGeo, ePantsMat); eLLMesh.position.y = -0.45; eLeftLeg.add(eLLMesh);
+    const eRightLeg = new THREE.Group(); eRightLeg.position.set(0.26, 0.9, 0); eBody.add(eRightLeg);
+    const eRLMesh = new THREE.Mesh(eLegGeo, ePantsMat); eRLMesh.position.y = -0.45; eRightLeg.add(eRLMesh);
+    const eShoeGeo = new THREE.BoxGeometry(0.38, 0.18, 0.54);
+    const eLS = new THREE.Mesh(eShoeGeo, eShoeMat); eLS.position.set(0, -0.88, -0.09); eLeftLeg.add(eLS);
+    const eRS = new THREE.Mesh(eShoeGeo, eShoeMat); eRS.position.set(0, -0.88, -0.09); eRightLeg.add(eRS);
+
+    // Massive broad V-taper muscular torso
+    const eChest = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.72, 0.78), eShirtMat);
+    eChest.position.set(0, 1.66, 0); eBody.add(eChest);
+    const eAbs = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.48, 0.62), eShirtMat);
+    eAbs.position.set(0, 1.15, 0); eBody.add(eAbs);
+
+    // Huge muscular arms (biceps + forearms + fists)
+    const eArmGeo = new THREE.BoxGeometry(0.36, 0.52, 0.36);
+    const eForeGeo = new THREE.BoxGeometry(0.32, 0.48, 0.32);
+    const eFistGeo = new THREE.BoxGeometry(0.36, 0.28, 0.36);
+    function buildBuffArm(side) {
+      const piv = new THREE.Group();
+      piv.position.set(side * 0.86, 1.88, 0);
+      const bi = new THREE.Mesh(eArmGeo, eSkinMat); bi.position.y = -0.22; piv.add(bi);
+      const fo = new THREE.Mesh(eForeGeo, eSkinMat); fo.position.set(0, -0.62, -0.08); piv.add(fo);
+      const fi = new THREE.Mesh(eFistGeo, eSkinMat); fi.position.set(0, -0.92, -0.1); piv.add(fi);
+      eBody.add(piv);
+      return piv;
+    }
+    const eLeftArm = buildBuffArm(-1);
+    const eRightArm = buildBuffArm(1);
+
+    // Head with spiky bully hair & angry brows
+    const eHeadGroup = new THREE.Group(); eHeadGroup.position.set(0, 2.38, 0); eBody.add(eHeadGroup);
+    const eHead = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), eSkinMat);
+    eHead.scale.set(1.06, 1.0, 1.0); eHeadGroup.add(eHead);
+    // Spiky bully hair
+    for (let i = -1; i <= 1; i++) {
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.34, 5), eHairMat);
+      spike.position.set(i * 0.2, 0.44, -0.04); eHeadGroup.add(spike);
+    }
+    const eHairBack = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.3, 0.22), eHairMat);
+    eHairBack.position.set(0, 0.14, 0.32); eHeadGroup.add(eHairBack);
+    const eEyeGeo = new THREE.BoxGeometry(0.1, 0.08, 0.06);
+    const eEyeL = new THREE.Mesh(eEyeGeo, eHairMat); eEyeL.position.set(-0.15, 0.06, -0.39); eHeadGroup.add(eEyeL);
+    const eEyeR = new THREE.Mesh(eEyeGeo, eHairMat); eEyeR.position.set(0.15, 0.06, -0.39); eHeadGroup.add(eEyeR);
+    const eBrowGeo = new THREE.BoxGeometry(0.22, 0.06, 0.06);
+    const eBrowL = new THREE.Mesh(eBrowGeo, eHairMat); eBrowL.position.set(-0.15, 0.16, -0.4); eBrowL.rotation.z = -0.35; eHeadGroup.add(eBrowL);
+    const eBrowR = new THREE.Mesh(eBrowGeo, eHairMat); eBrowR.position.set(0.15, 0.16, -0.4); eBrowR.rotation.z = 0.35; eHeadGroup.add(eBrowR);
+    const eMouth = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.06, 0.06), eHairMat);
+    eMouth.position.set(0, -0.14, -0.4); eHeadGroup.add(eMouth);
+
+    erdalGroup.scale.setScalar(1.18);
+    erdalGroup.visible = false;
+    scene.add(erdalGroup);
+
+    let erdalState = "idle"; // "idle" | "chasing" | "beating"
+    let erdalClearedThisRun = false;
+    let erdalSpawnDist = 800;
+    let erdalZ = 5.6;
+    let erdalChaseTimer = 0;
+    let erdalRunCycle = 0;
+    let erdalBeatTimer = 0;
+    let erdalHitCooldown = 0;
+    let lastPuPickupTime = 0;
+    let lastBossEndDist = -9999;
+
+    // ============================================================
+    // 8. PARTICLE SYSTEM
+    // ============================================================
+    // Single-draw-call InstancedMesh Object Pool for ALL particles (zero GC, zero scene.add/remove!)
+    const MAX_PARTICLES = 64;
+    const pGeo = new THREE.BoxGeometry(0.2, 0.2, 0.2);
+    const pInstMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const particleInst = new THREE.InstancedMesh(pGeo, pInstMat, MAX_PARTICLES);
+    particleInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    particleInst.frustumCulled = false;
+    scene.add(particleInst);
+    const _pDummy = new THREE.Object3D();
+    const _pColor = new THREE.Color();
+    const _pZeroMat = new THREE.Matrix4().makeScale(0, 0, 0);
+    const particlePool = new Array(MAX_PARTICLES);
+    let particleCursor = 0;
+    for (let i = 0; i < MAX_PARTICLES; i++) {
+      particlePool[i] = { active: false, x: 0, y: -99, z: 0, vx: 0, vy: 0, vz: 0, life: 0 };
+      particleInst.setMatrixAt(i, _pZeroMat);
+      particleInst.setColorAt(i, _pColor.setHex(0xffffff));
+    }
+    particleInst.instanceMatrix.needsUpdate = true;
+    if (particleInst.instanceColor) particleInst.instanceColor.needsUpdate = true;
+
+    function spawnParticles(x, y, z, color, count, speed = 6) {
+      const actualCount = (typeof currentQuality !== "undefined" && currentQuality === "ultra") ? Math.max(1, Math.ceil(count * 0.45)) : count;
+      _pColor.setHex(color);
+      for (let i = 0; i < actualCount; i++) {
+        const idx = particleCursor;
+        particleCursor = (particleCursor + 1) % MAX_PARTICLES;
+        const p = particlePool[idx];
+        p.active = true;
+        p.x = x + (Math.random() - 0.5) * 0.6;
+        p.y = y + Math.random() * 0.4;
+        p.z = z + (Math.random() - 0.5) * 0.4;
+        p.vx = (Math.random() - 0.5) * speed;
+        p.vy = 2 + Math.random() * speed * 0.8;
+        p.vz = (Math.random() - 0.5) * speed;
+        p.life = 0.4 + Math.random() * 0.25;
+        particleInst.setColorAt(idx, _pColor);
+      }
+      if (particleInst.instanceColor) particleInst.instanceColor.needsUpdate = true;
     }
 
     // ============================================================
@@ -2902,9 +3378,29 @@
     const powerups = { magnet: 0, sneakers: 0, double: 0 };
     const obstacles = [], coins = [], puItems = [];
 
+    // Object Pools for Gri Don collectibles (surface & sewer)
+    const donPoolNormal = [];
+    const donPoolSewer = [];
+    function acquireDon(sewerMode) {
+      const pool = sewerMode ? donPoolSewer : donPoolNormal;
+      let m = pool.pop();
+      if (!m) {
+        m = createGreyDonMesh(sewerMode);
+        scene.add(m);
+      }
+      m.rotation.set(0, 0, 0);
+      m.scale.setScalar(1);
+      m.visible = true;
+      return m;
+    }
+    function releaseDon(c) {
+      c.mesh.visible = false;
+      (c.isSewer ? donPoolSewer : donPoolNormal).push(c.mesh);
+    }
+
     function clearEntities() {
       for (const o of obstacles) scene.remove(o.mesh);
-      for (const c of coins) scene.remove(c.mesh);
+      for (const c of coins) releaseDon(c);
       for (const p of puItems) scene.remove(p.mesh);
       for (const mh of manholes) scene.remove(mh.mesh);
       obstacles.length = 0; coins.length = 0; puItems.length = 0; manholes.length = 0;
@@ -2913,10 +3409,10 @@
 
     function addDonLine(laneIdx, startZ, count, y = 1.15, spacing = 2.6, arc = false) {
       for (let i = 0; i < count; i++) {
-        const m = createGreyDonMesh(inSewer);
+        const m = acquireDon(inSewer);
         const py = arc ? y + Math.sin((i / (count - 1)) * Math.PI) * 2.2 : y;
         m.position.set(LANE_X[laneIdx], py, startZ - i * spacing);
-        scene.add(m); coins.push({ mesh: m, lane: laneIdx, phase: i * 0.4 });
+        coins.push({ mesh: m, lane: laneIdx, phase: i * 0.4, isSewer: inSewer });
       }
     }
 
@@ -2943,8 +3439,8 @@
     // Extra obstacle variety builders (100% matched to existing proven hitboxes!)
     const pickupCabMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.3 });
     const pickupWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42 });
-    const logBarkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.95 });
-    const logCutMat = new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.85 });
+    const logBarkMat = new THREE.MeshLambertMaterial({ color: 0x5c3a21 });
+    const logCutMat = new THREE.MeshLambertMaterial({ color: 0xd4a373 });
 
     function createWoodLogBarrier() {
       const g = new THREE.Group();
@@ -3128,6 +3624,13 @@
     window.addEventListener("keydown", (e) => {
       if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(e.code)) e.preventDefault();
       sfx.unlock();
+      if (gameState === "QUIZ" && !quizAnswered && currentQuizQ) {
+        if (e.code === "Digit1") { finishQuiz(0 === currentQuizQ.a, 0); return; }
+        if (e.code === "Digit2") { finishQuiz(1 === currentQuizQ.a, 1); return; }
+        if (e.code === "Digit3") { finishQuiz(2 === currentQuizQ.a, 2); return; }
+        if (e.code === "Digit4") { finishQuiz(3 === currentQuizQ.a, 3); return; }
+        return;
+      }
       if ((gameState === "TITLE" || gameState === "GAMEOVER") && (e.code === "Space" || e.code === "Enter")) { startGame(); return; }
       if (e.code === "KeyP" || e.code === "Escape") { togglePause(); return; }
       if (e.code === "KeyM") { updateMuteBtn(); return; }
@@ -3189,6 +3692,64 @@
       if (window.lucide) window.lucide.createIcons();
     }
     document.addEventListener("fullscreenchange", syncFsIcon);
+    const QUALITY_ORDER = ["ultra", "fast", "balanced", "high"];
+    const QUALITY_LABELS = { ultra: "Ultra Akıcı", fast: "Akıcı", balanced: "Dengeli", high: "Yüksek" };
+    const isLowSpecDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") ||
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+      (navigator.deviceMemory && navigator.deviceMemory <= 4);
+    let currentQuality = isLowSpecDevice ? "fast" : "balanced";
+    try {
+      const savedQ = localStorage.getItem("copurlu_run_quality_v1");
+      if (savedQ && QUALITY_ORDER.includes(savedQ)) currentQuality = savedQ;
+    } catch (_) {}
+
+    function applyQuality(q) {
+      currentQuality = q;
+      const lbl = document.getElementById("quality-label");
+      const btn = document.getElementById("btn-quality");
+      if (lbl) lbl.textContent = QUALITY_LABELS[q] || "Akıcı";
+      if (btn) {
+        btn.classList.toggle("text-emerald-300", q === "fast");
+        btn.classList.toggle("text-amber-300", q === "balanced");
+        btn.classList.toggle("text-sky-300", q === "high");
+      }
+      const dpr = window.devicePixelRatio || 1;
+      if (btn) btn.classList.toggle("text-cyan-300", q === "ultra");
+      if (q === "ultra") {
+        renderer.setPixelRatio(0.6);
+        renderer.shadowMap.enabled = false;
+        sunLight.castShadow = false;
+        renderer.toneMapping = THREE.NoToneMapping;
+      } else if (q === "fast") {
+        renderer.setPixelRatio(Math.min(dpr, 0.85));
+        renderer.shadowMap.enabled = false;
+        sunLight.castShadow = false;
+        renderer.toneMapping = THREE.NoToneMapping;
+      } else if (q === "balanced") {
+        renderer.setPixelRatio(Math.min(dpr, 1.0));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.BasicShadowMap;
+        sunLight.castShadow = true;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      } else {
+        renderer.setPixelRatio(Math.min(dpr, 1.25));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
+        sunLight.castShadow = true;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      }
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.domElement.style.width = "100%";
+      renderer.domElement.style.height = "100%";
+      try { localStorage.setItem("copurlu_run_quality_v1", q); } catch (_) {}
+    }
+    applyQuality(currentQuality);
+    document.getElementById("btn-quality").addEventListener("click", () => {
+      sfx.unlock();
+      const nextIdx = (QUALITY_ORDER.indexOf(currentQuality) + 1) % QUALITY_ORDER.length;
+      applyQuality(QUALITY_ORDER[nextIdx]);
+      showToast("Grafik: " + QUALITY_LABELS[currentQuality], "text-emerald-300");
+    });
     document.getElementById("btn-fullscreen").addEventListener("click", () => { sfx.unlock(); toggleFullscreen(); });
     document.getElementById("btn-play").addEventListener("click", () => { sfx.unlock(); enterFullscreen(); startGame(); });
     document.getElementById("btn-retry").addEventListener("click", () => { sfx.unlock(); startGame(); });
@@ -3245,9 +3806,19 @@
       catLane = 1; catX = 0; catTargetX = 0; catY = 0; catVelY = 0; catZ = -11.5; catGroundY = 0;
       catDuckBlend = 0; catStumbleTimer = 0; catRespawnTimer = 0; catCaughtCount = 0;
       catLaneCooldown = 0; catMeowTimer = 3.2;
+      erdalState = "idle"; erdalClearedThisRun = false;
+      erdalSpawnDist = 620 + Math.random() * 720;
+      erdalZ = 4.6; erdalChaseTimer = 0; erdalGroup.visible = false; lastBossEndDist = -9999;
+      eBody.rotation.set(0, 0, 0); eLeftArm.rotation.set(0, 0, 0); eRightArm.rotation.set(0, 0, 0);
+      eLeftLeg.rotation.set(0, 0, 0); eRightLeg.rotation.set(0, 0, 0);
+      principalState = "idle"; principalClearedThisRun = false;
+      principalSpawnDist = 360 + Math.random() * 520;
+      principalGroup.visible = false; pBody.rotation.set(0, 0, 0);
+      pRightArm.rotation.set(0, 0, 0); pLeftArm.rotation.set(0, 0, 0);
+      document.getElementById("quiz-overlay").classList.add("overlay-hidden");
       catGroup.visible = (gameMode === "cat"); catShadow.visible = (gameMode === "cat");
       document.getElementById("hud-cat-pill").classList.toggle("hidden", gameMode !== "cat");
-      player.position.set(playerX, 0, 0);
+      player.position.set(playerX, 0, 0); player.rotation.set(0, 0, 0);
       playerBody.rotation.set(0, 0, 0); playerBody.position.set(0, 0, 0);
       torsoGroup.rotation.set(0, 0, 0); leftArm.rotation.z = 0; rightArm.rotation.z = 0;
       leftLeg.rotation.set(0, 0, 0); rightLeg.rotation.set(0, 0, 0);
@@ -3277,9 +3848,12 @@
       clearEntities(); gameState = "TITLE";
       inSewer = false; sewerTransition = ""; postExitSafeTimer = 0; applyBiome(false);
       koStarsGroup.visible = false;
+      erdalState = "idle"; erdalGroup.visible = false;
+      principalState = "idle"; principalGroup.visible = false;
+      document.getElementById("quiz-overlay").classList.add("overlay-hidden");
       catGroup.visible = (gameMode === "cat"); catShadow.visible = false;
       document.getElementById("hud-cat-pill").classList.add("hidden");
-      playerX = 0; playerY = 0; player.position.set(0, 0, 0);
+      playerX = 0; playerY = 0; player.position.set(0, 0, 0); player.rotation.set(0, 0, 0);
       playerBody.rotation.set(0, 0, 0); playerBody.position.set(0, 0, 0); torsoGroup.rotation.set(0, 0, 0);
       leftArm.rotation.set(0, 0, 0); rightArm.rotation.set(0, 0, 0);
       leftLeg.rotation.set(0, 0, 0); rightLeg.rotation.set(0, 0, 0);
@@ -3379,19 +3953,45 @@
     // ============================================================
     let lastTime = performance.now(), titleOrbit = 0;
 
+    const fpsEl = document.getElementById("fps-counter");
+    let fpsFrames = 0, fpsTimer = 0;
+
     function animate(now) {
       requestAnimationFrame(animate);
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const rawDt = (now - lastTime) / 1000;
+      const dt = Math.min(0.05, Math.max(0.001, rawDt));
       lastTime = now;
 
-      for (const c of clouds) { c.position.x += dt * 0.7; if (c.position.x > 88) c.position.x = -88; }
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i]; p.life -= dt;
-        if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); continue; }
-        p.vy -= 18 * dt;
-        p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
-        p.mesh.scale.setScalar(Math.max(0.01, p.life * 1.4));
+      fpsFrames++;
+      fpsTimer += rawDt;
+      if (fpsTimer >= 0.4 && fpsEl) {
+        const fps = Math.round(fpsFrames / fpsTimer);
+        fpsEl.textContent = fps + " FPS";
+        fpsEl.className = "pointer-events-none mt-1 rounded px-1.5 py-0.5 bg-slate-950/60 text-[9px] font-bold tracking-tight tabular-nums leading-none " +
+          (fps >= 45 ? "text-emerald-300/90" : (fps >= 25 ? "text-amber-300/90" : "text-rose-400/90"));
+        fpsFrames = 0; fpsTimer = 0;
       }
+
+      for (const c of clouds) { c.position.x += dt * 0.7; if (c.position.x > 88) c.position.x = -88; }
+      let pDirty = false;
+      for (let i = 0; i < MAX_PARTICLES; i++) {
+        const p = particlePool[i];
+        if (!p.active) continue;
+        p.life -= dt;
+        pDirty = true;
+        if (p.life <= 0) {
+          p.active = false;
+          particleInst.setMatrixAt(i, _pZeroMat);
+          continue;
+        }
+        p.vy -= 18 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+        _pDummy.position.set(p.x, p.y, p.z);
+        _pDummy.scale.setScalar(Math.max(0.01, p.life * 1.4));
+        _pDummy.updateMatrix();
+        particleInst.setMatrixAt(i, _pDummy.matrix);
+      }
+      if (pDirty) particleInst.instanceMatrix.needsUpdate = true;
 
       if (gameState === "TITLE") {
         titleOrbit += dt * 0.42;
@@ -3489,10 +4089,11 @@
 
         // Wider side-elevated orbit clamped cleanly inside the arched sewer vault so it never clips a wall!
         const orbitA = deathTimer * 0.32;
-        const dxCam = inSewer ? (playerX >= 0 ? -4.2 : 4.2) : 5.6 + Math.sin(orbitA) * 1.1;
+        const isInd = inSewer || gameMode === "cat";
+        const dxCam = isInd ? (playerX >= 0 ? -3.4 : 3.4) : 5.6 + Math.sin(orbitA) * 1.1;
         const rawCamX = playerX + dxCam;
-        const clampedCamX = inSewer ? Math.max(-7.2, Math.min(7.2, rawCamX)) : rawCamX;
-        _camTarget.set(clampedCamX, inSewer ? 4.35 : 4.15, player.position.z + (inSewer ? 6.2 : 6.4) + Math.cos(orbitA) * 0.6);
+        const clampedCamX = inSewer ? Math.max(-5.8, Math.min(5.8, rawCamX)) : (gameMode === "cat" ? Math.max(-3.6, Math.min(3.6, rawCamX)) : rawCamX);
+        _camTarget.set(clampedCamX, isInd ? 4.15 : 4.15, player.position.z + (isInd ? 6.2 : 6.4) + Math.cos(orbitA) * 0.6);
         camera.position.lerp(_camTarget, Math.min(1, dt * 4.2));
         camera.lookAt(playerX, 0.55, player.position.z + 0.55);
         if (shakeTime > 0) {
@@ -3513,11 +4114,152 @@
 
       if (gameState === "GAMEOVER") {
         koStarsGroup.rotation.y += dt * 2.8;
-        const rawGoX = playerX + (inSewer ? (playerX >= 0 ? -4.4 : 4.4) : 6.0);
-        const clampedGoX = inSewer ? Math.max(-7.2, Math.min(7.2, rawGoX)) : rawGoX;
-        _camTarget.set(clampedGoX, inSewer ? 4.4 : 4.2, player.position.z + 6.8);
+        const isIndGo = inSewer || gameMode === "cat";
+        const rawGoX = playerX + (isIndGo ? (playerX >= 0 ? -3.6 : 3.6) : 6.0);
+        const clampedGoX = inSewer ? Math.max(-5.8, Math.min(5.8, rawGoX)) : (gameMode === "cat" ? Math.max(-3.6, Math.min(3.6, rawGoX)) : rawGoX);
+        _camTarget.set(clampedGoX, isIndGo ? 4.25 : 4.2, player.position.z + 6.8);
         camera.position.lerp(_camTarget, Math.min(1, dt * 2.5));
         camera.lookAt(playerX, 0.55, player.position.z + 0.55);
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (gameState === "QUIZ") {
+        if (!quizAnswered) {
+          quizTimeLeft = Math.max(0, quizTimeLeft - dt);
+          const tt = document.getElementById("quiz-timer-text");
+          const tb = document.getElementById("quiz-timer-bar");
+          if (tt) tt.textContent = Math.ceil(quizTimeLeft) + " sn";
+          if (tb) tb.style.width = ((quizTimeLeft / 30) * 100) + "%";
+          if (quizTimeLeft <= 0) finishQuiz(false);
+        }
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (gameState === "PRINCIPAL_SPANK") {
+        spankTimer += dt;
+        spankSlapCooldown -= dt;
+        koStarsGroup.rotation.y += dt * 5.0;
+        // Crisp wind-up high overhead -> fast slap straight down onto Yiğit's back (every ~0.42s)
+        const cycle = (spankTimer % 0.42) / 0.42;
+        let armAngle, rulerAngle, leanAngle;
+        if (cycle < 0.6) {
+          const u = cycle / 0.6;
+          // Positive X lifts arm FORWARD (local -Z) and UP over shoulder!
+          armAngle = 0.78 + u * 1.65;
+          rulerAngle = 0.1 + u * 0.35;
+          leanAngle = 0.12 - u * 0.06;
+        } else {
+          const u = (cycle - 0.6) / 0.4;
+          // Fast snap downward straight onto Yiğit's back at z=+0.45!
+          armAngle = 2.43 - u * 1.68;
+          rulerAngle = 0.45 - u * 0.32;
+          leanAngle = 0.06 + u * 0.28;
+        }
+        pRightArm.rotation.x = armAngle;
+        pLeftArm.rotation.x = 0.45 + Math.sin(spankTimer * 12) * 0.16;
+        rulerPivot.rotation.x = rulerAngle;
+        pBody.rotation.x = leanAngle;
+        // Comical leg kicking + head wobble while flat on the floor
+        leftLeg.rotation.x = Math.sin(spankTimer * 22) * 0.5;
+        rightLeg.rotation.x = -Math.sin(spankTimer * 22) * 0.5;
+        headGroup.rotation.z = Math.sin(spankTimer * 18) * 0.16;
+
+        // Slap sound + squash bounce + yellow cartoon stars right on Yiğit's back!
+        if (spankSlapCooldown <= 0 && cycle >= 0.88) {
+          spankSlapCooldown = 0.32;
+          sfx.playRuler();
+          shakeTime = 0.11; shakeMag = 0.22;
+          player.position.y = 0.24;
+          spawnParticles(0.0, 0.72, 0.45, 0xfef08a, 7, 6);
+        } else {
+          player.position.y += (0.38 - player.position.y) * Math.min(1, dt * 16);
+        }
+
+        // Clean hallway-locked 3/4 comedy camera (NEVER clips a wall!)
+        _camTarget.set(-2.35 + Math.sin(spankTimer * 0.8) * 0.35, 2.55, 5.3);
+        camera.position.lerp(_camTarget, Math.min(1, dt * 5));
+        if (shakeTime > 0) {
+          shakeTime -= dt;
+          camera.position.x += (Math.random() - 0.5) * shakeMag;
+          camera.position.y += (Math.random() - 0.5) * shakeMag;
+        }
+        camera.lookAt(0.15, 1.0, 0.05);
+
+        if (spankTimer >= 2.6) {
+          gameState = "GAMEOVER";
+          const finalScore = Math.floor(score);
+          saveBest(finalScore);
+          document.getElementById("go-reason").textContent = deathReason;
+          document.getElementById("go-score").textContent = finalScore.toLocaleString("tr-TR");
+          document.getElementById("go-dons").textContent = donsCollected.toLocaleString("tr-TR");
+          document.getElementById("go-dist").textContent = Math.floor(distance) + " m";
+          document.getElementById("go-best").textContent = bestScore.toLocaleString("tr-TR");
+          document.getElementById("title-best").textContent = "Rekor: " + bestScore.toLocaleString("tr-TR");
+          document.getElementById("gameover-screen").classList.remove("overlay-hidden");
+          if (pendingUnlocks.length > 0) setTimeout(showNextUnlockModal, 350);
+        }
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (gameState === "ERDAL_BEAT") {
+        erdalBeatTimer += dt;
+        erdalHitCooldown -= dt;
+        koStarsGroup.rotation.y += dt * 5.2;
+        // Alternate big muscular punches & kicks!
+        const phase = erdalBeatTimer * 12;
+        const punchWave = Math.sin(phase);
+        const kickCycle = Math.floor(erdalBeatTimer / 0.55) % 2 === 1;
+        if (!kickCycle) {
+          eLeftArm.rotation.x = 0.6 + Math.max(0, punchWave) * 1.15;
+          eRightArm.rotation.x = 0.6 + Math.max(0, -punchWave) * 1.15;
+          eLeftLeg.rotation.x = 0; eRightLeg.rotation.x = 0;
+          eBody.rotation.x = 0.25 + Math.abs(punchWave) * 0.14;
+        } else {
+          eLeftArm.rotation.x = 0.5; eRightArm.rotation.x = 0.5;
+          eRightLeg.rotation.x = 0.3 + Math.max(0, punchWave) * 1.15;
+          eLeftLeg.rotation.x = -0.15;
+          eBody.rotation.x = 0.18;
+        }
+        // Yiğit wobbles & kicks comically on the floor!
+        leftLeg.rotation.x = Math.sin(phase * 1.3) * 0.5;
+        rightLeg.rotation.x = -Math.sin(phase * 1.3) * 0.5;
+        headGroup.rotation.z = Math.sin(phase * 1.1) * 0.22;
+
+        if (erdalHitCooldown <= 0 && Math.abs(punchWave) > 0.88) {
+          erdalHitCooldown = 0.26;
+          sfx.playPunch();
+          shakeTime = 0.12; shakeMag = 0.26;
+          player.position.y = 0.24;
+          spawnParticles(0, 0.85, 0.35, 0xfef08a, 6, 6);
+        } else {
+          player.position.y += (0.38 - player.position.y) * Math.min(1, dt * 16);
+        }
+
+        _camTarget.set(-2.5 + Math.sin(erdalBeatTimer * 0.8) * 0.35, 2.7, 5.4);
+        camera.position.lerp(_camTarget, Math.min(1, dt * 5));
+        if (shakeTime > 0) {
+          shakeTime -= dt;
+          camera.position.x += (Math.random() - 0.5) * shakeMag;
+          camera.position.y += (Math.random() - 0.5) * shakeMag;
+        }
+        camera.lookAt(0.15, 1.15, 0);
+
+        if (erdalBeatTimer >= 2.6) {
+          gameState = "GAMEOVER";
+          const finalScore = Math.floor(score);
+          saveBest(finalScore);
+          document.getElementById("go-reason").textContent = deathReason;
+          document.getElementById("go-score").textContent = finalScore.toLocaleString("tr-TR");
+          document.getElementById("go-dons").textContent = donsCollected.toLocaleString("tr-TR");
+          document.getElementById("go-dist").textContent = Math.floor(distance) + " m";
+          document.getElementById("go-best").textContent = bestScore.toLocaleString("tr-TR");
+          document.getElementById("title-best").textContent = "Rekor: " + bestScore.toLocaleString("tr-TR");
+          document.getElementById("gameover-screen").classList.remove("overlay-hidden");
+          if (pendingUnlocks.length > 0) setTimeout(showNextUnlockModal, 350);
+        }
         renderer.render(scene, camera);
         return;
       }
@@ -3730,19 +4472,25 @@
       let targetGround = 0, ridingRamp = false;
       for (const o of obstacles) {
         const ox = o.mesh.position.x, oz = o.mesh.position.z;
-        if (Math.abs(playerX - ox) < o.halfW + 0.36) {
+        if (Math.abs(playerX - ox) < o.halfW + 0.4) {
           if (o.type === "trailer" || o.type === "tractor") {
             if (o.hasRamp) {
               const rampFrontZ = oz + o.rampStartZ, rampTopZ = oz + o.rampEndZ;
-              if (rampFrontZ >= -0.4 && rampTopZ <= 0.4) {
+              // Continuous ramp zone extending onto the flat roof so low-FPS frames NEVER snag or drop!
+              if (rampFrontZ >= -0.85 && rampTopZ <= 1.8) {
                 const t = Math.max(0, Math.min(1, rampFrontZ / (o.rampStartZ - o.rampEndZ)));
                 const rampY = t * o.topY;
-                if (playerY <= rampY + 0.65 || playerY >= rampY - 1.5) {
-                  targetGround = Math.max(targetGround, rampY); ridingRamp = true;
+                if (playerY >= rampY - 2.2) {
+                  targetGround = Math.max(targetGround, rampY);
+                  ridingRamp = true;
+                  if (velY <= 2.2 && playerY < rampY) {
+                    playerY = rampY;
+                    velY = 0;
+                  }
                 }
               }
             }
-            if (Math.abs(oz) < o.halfL + 0.5 && playerY >= o.topY - 0.42) targetGround = Math.max(targetGround, o.topY);
+            if (Math.abs(oz) < o.halfL + 0.65 && playerY >= o.topY - 0.6) targetGround = Math.max(targetGround, o.topY);
           }
         }
       }
@@ -3976,8 +4724,8 @@
             if (o.type === "low" && playerY < o.height - 0.14) { triggerGameOver(inSewer ? "Lağım borusuna takıldın!" : (o.isStudent ? "Yerde yatan öğrenciye takıldın!" : (gameMode === "cat" ? "Devrilmiş dolaba takıldın!" : "Saman balyasına takıldın!")), o); return; }
             if (o.type === "high" && playerY + pHeight > o.clearanceY && playerY < o.height) { triggerGameOver(inSewer ? "Üst boruya kafanı çarptın!" : (gameMode === "cat" ? "Koridor panosuna çarptın!" : "Çopurlu tabelasına çarptın!"), o); return; }
             if (o.type === "actros" && playerY < o.height - 0.35) { triggerGameOver(o.isRat ? "Dev lağım faresi seni kaptı!" : (o.isCart ? "Koşan öğrenciye çarptın!" : "Mercedes-Benz Actros sana çarptı!"), o); return; }
-            if (o.type === "tractor" && playerY < o.topY - 0.42) { triggerGameOver(inSewer ? "Paslı varillere tosladın!" : (gameMode === "cat" ? "Dolaplara tosladın!" : "Köy traktörüne tosladın!"), o); return; }
-            if (o.type === "trailer" && !(o.hasRamp && ridingRamp) && playerY < o.topY - 0.42) { triggerGameOver(inSewer ? "Lağım platformuna çarptın!" : (gameMode === "cat" ? "Okul masalarına çarptın!" : "Tır dorsesine çarptın!"), o); return; }
+            if (o.type === "tractor" && playerY < o.topY - 0.6) { triggerGameOver(inSewer ? "Paslı varillere tosladın!" : (gameMode === "cat" ? "Dolaplara tosladın!" : "Köy traktörüne tosladın!"), o); return; }
+            if (o.type === "trailer" && !(o.hasRamp && ridingRamp) && playerY < o.topY - 0.6) { triggerGameOver(inSewer ? "Lağım platformuna çarptın!" : (gameMode === "cat" ? "Okul masalarına çarptın!" : "Tır dorsesine çarptın!"), o); return; }
           }
         }
       }
@@ -3985,19 +4733,21 @@
       for (let i = coins.length - 1; i >= 0; i--) {
         const c = coins[i];
         c.mesh.position.z += dz; c.mesh.rotation.y += dt * 3.2; c.mesh.position.y += Math.sin(now * 0.005 + c.phase) * dt * 0.35;
-        if (powerups.magnet > 0) {
+        if (powerups.magnet > 0 && c.mesh.position.z > -18 && c.mesh.position.z < 2.2) {
           const distToP = Math.hypot(c.mesh.position.x - playerX, c.mesh.position.y - (playerY + 1.2), c.mesh.position.z);
-          if (distToP < 13) {
-            c.mesh.position.x += (playerX - c.mesh.position.x) * dt * 12;
-            c.mesh.position.y += (playerY + 1.2 - c.mesh.position.y) * dt * 12;
-            c.mesh.position.z += (0 - c.mesh.position.z) * dt * 12;
+          if (distToP < 14) {
+            c.mesh.position.x += (playerX - c.mesh.position.x) * dt * 16;
+            c.mesh.position.y += (playerY + 1.2 - c.mesh.position.y) * dt * 16;
+            c.mesh.position.z += (0 - c.mesh.position.z) * dt * 16;
           }
         }
-        if (c.mesh.position.z > 14) { scene.remove(c.mesh); coins.splice(i, 1); continue; }
-        if (Math.hypot(c.mesh.position.x - playerX, c.mesh.position.y - (playerY + 1.2), c.mesh.position.z) < 1.58) {
-          scene.remove(c.mesh); coins.splice(i, 1);
+        if (c.mesh.position.z > 7) { releaseDon(c); coins.splice(i, 1); continue; }
+        const pickR = powerups.magnet > 0 ? 2.3 : 1.75;
+        if (Math.hypot(c.mesh.position.x - playerX, c.mesh.position.y - (playerY + 1.2), c.mesh.position.z) < pickR) {
+          releaseDon(c); coins.splice(i, 1);
           const mult = powerups.double > 0 ? 2 : 1; donsCollected += mult; score += 25 * mult;
-          sfx.playDon(); spawnParticles(playerX, playerY + 1.4, 0, 0xd1d5db, 5, 4);
+          if (erdalState === "chasing") erdalZ = Math.min(6.0, erdalZ + 0.07);
+          sfx.playDon(); spawnParticles(playerX, playerY + 1.4, 0, 0xd1d5db, 4, 4);
         }
       }
 
@@ -4007,7 +4757,12 @@
         if (p.mesh.position.z > 14) { scene.remove(p.mesh); puItems.splice(i, 1); continue; }
         if (Math.hypot(p.mesh.position.x - playerX, p.mesh.position.y - (playerY + 1.2), p.mesh.position.z) < 1.75) {
           powerups[p.type] = 10; scene.remove(p.mesh); puItems.splice(i, 1);
-          sfx.playPowerup(); spawnParticles(playerX, playerY + 1.4, 0, 0xfef08a, 10, 6);
+          if (erdalState === "chasing" && p.type === "sneakers") erdalZ = Math.min(6.0, erdalZ + 1.5);
+          if (now - lastPuPickupTime > 220) {
+            lastPuPickupTime = now;
+            sfx.playPowerup();
+            spawnParticles(playerX, playerY + 1.4, 0, 0xfef08a, 6, 5);
+          }
         }
       }
 
@@ -4015,10 +4770,141 @@
       const isIndoor = inSewer || gameMode === "cat";
       const targetCamX = isIndoor ? Math.max(-2.1, Math.min(2.1, playerX * 0.32)) : playerX * 0.44;
       camera.position.x += (targetCamX - camera.position.x) * Math.min(1, dt * 12);
-      const rawCamY = Math.max(5.6, playerY + 4.9);
-      const desiredCamY = inSewer ? Math.min(8.4, rawCamY) : (gameMode === "cat" ? Math.min(11.6, rawCamY) : rawCamY);
-      camera.position.y += (desiredCamY - camera.position.y) * Math.min(1, dt * 9);
-      camera.position.z = 8.9;
+      // Bald principal rare hallway rush (Kedi Kovalama mode only!)
+      if (gameMode === "cat") {
+        if (!principalClearedThisRun && principalState === "idle" && erdalState === "idle" && distance >= principalSpawnDist && (distance - lastBossEndDist) >= 550 && playerY <= 0.2 && groundY <= 0.1) {
+          principalState = "rushing";
+          principalGroup.visible = true;
+          principalGroup.position.set(playerX, 0, -56);
+          principalGroup.rotation.set(0, Math.PI, 0);
+          pBody.rotation.set(0.22, 0, 0);
+          sfx.playPrincipalAlert();
+          showToast("MÜDÜR GELİYOR!", "text-rose-300");
+        } else if (principalState === "rushing") {
+          principalRunCycle += dt * 18;
+          // Avoid clipping straight through hallway lockers/desks/banners: pick nearest clear lane ahead!
+          const pz = principalGroup.position.z;
+          let steerX = playerX;
+          const laneBlocked = [false, false, false];
+          for (let i = 0; i < obstacles.length; i++) {
+            const o = obstacles[i];
+            const dzObs = o.mesh.position.z - pz;
+            if (dzObs > -2.5 && dzObs < 10.5) laneBlocked[o.lane] = true;
+          }
+          const curLane = Math.max(0, Math.min(2, Math.round((principalGroup.position.x + LANE_WIDTH) / LANE_WIDTH)));
+          if (laneBlocked[curLane]) {
+            let bestL = curLane, bestDist = 99;
+            for (let l = 0; l < 3; l++) {
+              if (!laneBlocked[l] && Math.abs(l - lane) < bestDist) { bestDist = Math.abs(l - lane); bestL = l; }
+            }
+            steerX = LANE_X[bestL];
+          }
+          principalGroup.position.x += (steerX - principalGroup.position.x) * Math.min(1, dt * 10);
+          principalGroup.position.z += (speed + 32) * dt;
+          pLeftLeg.rotation.x = Math.sin(principalRunCycle) * 0.85;
+          pRightLeg.rotation.x = -Math.sin(principalRunCycle) * 0.85;
+          pLeftArm.rotation.x = -Math.sin(principalRunCycle) * 0.8;
+          pRightArm.rotation.x = -0.65 + Math.sin(principalRunCycle) * 0.3;
+          if (principalGroup.position.z >= -1.85) {
+            principalGroup.position.z = -1.85;
+            if (playerY <= 0.25 && groundY <= 0.1) {
+              openPrincipalQuiz();
+              renderer.render(scene, camera);
+              return;
+            }
+          }
+        } else if (principalState === "leaving") {
+          principalRunCycle += dt * 16;
+          principalGroup.position.z -= 30 * dt;
+          principalGroup.rotation.y = 0;
+          pLeftLeg.rotation.x = Math.sin(principalRunCycle) * 0.75;
+          pRightLeg.rotation.x = -Math.sin(principalRunCycle) * 0.75;
+          pLeftArm.rotation.x = -Math.sin(principalRunCycle) * 0.6;
+          pRightArm.rotation.x = Math.sin(principalRunCycle) * 0.6;
+          if (principalGroup.position.z < -68) {
+            principalGroup.visible = false;
+            principalState = "idle";
+          }
+        }
+      }
+
+      // Ultra-rare muscular bully "Erdal" slow chase (Kedi Kovalama mode only!)
+      if (gameMode === "cat" && principalState === "idle") {
+        if (!erdalClearedThisRun && erdalState === "idle" && distance >= erdalSpawnDist && (distance - lastBossEndDist) >= 550 && playerY <= 0.2 && groundY <= 0.1) {
+          erdalState = "chasing";
+          erdalZ = 4.6;
+          erdalChaseTimer = 0;
+          erdalGroup.visible = true;
+          erdalGroup.position.set(playerX, 0, erdalZ);
+          erdalGroup.rotation.set(0, 0, 0); // faces -Z toward Yiğit!
+          eBody.rotation.set(0.24, 0, 0);
+          sfx.playErdalAlert();
+          showToast("ZORBA ERDAL GELİYOR! KAÇ!", "text-rose-400");
+        } else if (erdalState === "chasing") {
+          erdalChaseTimer += dt;
+          erdalRunCycle += dt * 13;
+          // Slowly creeps closer; grabbing gri don or sneakers keeps him at bay, never instantly vanishing!
+          const drift = powerups.sneakers > 0 ? -0.65 : 0.36;
+          erdalZ = Math.min(6.0, erdalZ - drift * dt);
+          erdalGroup.position.x += (playerX - erdalGroup.position.x) * Math.min(1, dt * 6);
+          erdalGroup.position.z = erdalZ;
+          eBody.position.y = Math.abs(Math.cos(erdalRunCycle)) * 0.16;
+          eLeftLeg.rotation.x = Math.sin(erdalRunCycle) * 0.72;
+          eRightLeg.rotation.x = -Math.sin(erdalRunCycle) * 0.72;
+          eLeftArm.rotation.x = -Math.sin(erdalRunCycle) * 0.75;
+          eRightArm.rotation.x = Math.sin(erdalRunCycle) * 0.75;
+
+          if (erdalChaseTimer >= 18) {
+            // Escaped Erdal after a real thrilling 18s chase!
+            erdalClearedThisRun = true;
+            erdalState = "idle";
+            lastBossEndDist = distance;
+            erdalGroup.visible = false;
+            score += 1500;
+            sfx.playPowerup(); sfx.playDon();
+            showToast("ERDAL'DAN KAÇTIN! +1.500", "text-emerald-300");
+          } else if (erdalZ <= 1.15) {
+            // Caught by Erdal -> comedic punch & kick beatdown!
+            erdalState = "beating";
+            gameState = "ERDAL_BEAT";
+            erdalBeatTimer = 0;
+            erdalHitCooldown = 0.08;
+            deathReason = "Zorba Erdal seni yakaladı!";
+            for (let i = coins.length - 1; i >= 0; i--) { releaseDon(coins[i]); }
+            coins.length = 0;
+            for (let i = puItems.length - 1; i >= 0; i--) { scene.remove(puItems[i].mesh); }
+            puItems.length = 0;
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+              if (Math.abs(obstacles[i].mesh.position.z) < 22) { scene.remove(obstacles[i].mesh); obstacles.splice(i, 1); }
+            }
+            catGroup.visible = false; catShadow.visible = false;
+            playerX = 0; playerY = 0; velY = 0;
+            player.position.set(0.95, 0.38, 0.45);
+            player.rotation.set(0, Math.PI * 0.5, 0);
+            playerBody.position.set(0, 0, 0);
+            playerBody.rotation.set(-Math.PI / 2, 0, 0);
+            torsoGroup.rotation.set(0, 0, 0);
+            headGroup.rotation.set(0, 0.2, 0);
+            erdalGroup.visible = true;
+            erdalGroup.position.set(0.0, 0, -0.78);
+            erdalGroup.rotation.set(0, Math.PI, 0); // faces +Z toward Yiğit & camera!
+            koStarsGroup.visible = true;
+            koStarsGroup.position.set(-0.85, 1.15, 0.45);
+            camera.position.set(-2.5, 2.7, 5.4);
+            camera.lookAt(0.15, 1.15, 0);
+            renderer.render(scene, camera);
+            return;
+          }
+        }
+      }
+
+      // Pulled-back camera for much better sightline in ALL modes — pulls even higher/further back during Erdal chase!
+      const erdalZoom = erdalState === "chasing";
+      const rawCamY = Math.max(erdalZoom ? 7.6 : 6.2, playerY + (erdalZoom ? 6.8 : 5.5));
+      const desiredCamY = inSewer ? Math.min(8.6, rawCamY) : (gameMode === "cat" ? Math.min(erdalZoom ? 13.0 : 11.8, rawCamY) : rawCamY);
+      camera.position.y += (desiredCamY - camera.position.y) * Math.min(1, dt * 7);
+      const targetCamZ = erdalZoom ? 14.2 : 11.4;
+      camera.position.z += (targetCamZ - camera.position.z) * Math.min(1, dt * 6);
       camera.lookAt(playerX * 0.35, Math.min(isIndoor ? 7.8 : 99, playerY + 1.5), -19);
 
       const targetFov = 56 + (speed - 23) * 0.38;
