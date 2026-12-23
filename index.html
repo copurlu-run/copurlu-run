@@ -3,11 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <script>
+    // ============================================================
+    //  SÜRÜM AYARI (En üstten kolayca değiştir!)
+    //  BETA: true  -> "4.4 Beta" yazar + logoya 3 tık geliştirici menüsü açılır
+    //  BETA: false -> "4.4" yazar + geliştirici menüsü kapalı olur
+    // ============================================================
+    window.GAME_CONFIG = {
+      VERSION: "4.4",
+      BETA: true
+    };
+  </script>
   <title>Çopurlu Run — Yiğit 3D</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
+  <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -16,14 +30,27 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    :root {
+      --ink: #1e1a16;
+      --ink-soft: #2b2520;
+      --cream: #fcf5e5;
+      --cream-dim: #efe4cb;
+      --accent: #f59e0b;
+      --accent-dark: #b45309;
+      --olive: #1f6f43;
+      --olive-dark: #13472b;
+      --border-w: 2.5px;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0f172a;
-      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #1e1a16;
+      font-family: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+      letter-spacing: -0.01em;
     }
 
     #game-container {
@@ -40,12 +67,40 @@
       height: 100%;
     }
 
+    /* Solid Mediterranean Arcade UI — crisp ink borders, tactile offset shadows, zero AI-slop glass */
     .glass-panel {
-      background: rgba(15, 23, 42, 0.74);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+      background: #231f1b;
+      border: 2.5px solid #120f0d;
+      box-shadow: 0 5px 0 #120f0d, inset 0 1px 0 rgba(255, 244, 214, 0.12);
+    }
+    .hud-pill {
+      background: #231f1b;
+      border: 2.5px solid #120f0d;
+      box-shadow: 0 4px 0 #120f0d, inset 0 1px 0 rgba(255, 244, 214, 0.14);
+    }
+    .arcade-btn {
+      background: #f59e0b;
+      color: #181411;
+      border: 3px solid #120f0d;
+      box-shadow: 0 6px 0 #92400e, 0 9px 0 #120f0d;
+      transform: translateY(0);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+    .arcade-btn:hover { filter: brightness(1.06); }
+    .arcade-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #92400e, 0 5px 0 #120f0d;
+    }
+    .icon-btn {
+      background: #2b2621;
+      border: 2.5px solid #120f0d;
+      box-shadow: 0 3px 0 #120f0d;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+    .icon-btn:hover { background: #38312a; }
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #120f0d;
     }
 
     .title-shadow {
@@ -67,10 +122,10 @@
     <div id="canvas-wrap" class="w-full h-full"></div>
 
     <!-- MINIMAL CLEAN GAMEPLAY HUD -->
-    <div id="hud" class="pointer-events-none fixed inset-0 z-10 hidden flex-col justify-start p-3 sm:p-5">
+    <div id="hud" class="pointer-events-none fixed inset-0 z-10 hidden flex-col justify-start px-3 pt-4 pb-3 sm:p-5">
       <div class="flex items-start justify-between gap-2 w-full">
         <div class="flex flex-col gap-2">
-          <div class="glass-panel inline-flex items-center gap-3 rounded-2xl px-3.5 py-2">
+          <div class="hud-pill inline-flex items-center gap-3 rounded-2xl px-3.5 py-2">
             <div class="flex items-center gap-1.5">
               <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
               <span id="hud-score" class="text-lg font-black tabular-nums leading-none text-white">0</span>
@@ -94,17 +149,30 @@
             <i data-lucide="cat" class="w-3.5 h-3.5 text-orange-400"></i>
             <span id="hud-cat-dist">Kedi: 12 m</span>
           </div>
-          <div id="powerup-hud" class="flex flex-col gap-1.5"></div>
+          <div id="powerup-hud" class="flex flex-col gap-1.5">
+            <div id="pu-row-magnet" class="hidden hud-pill flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 w-40 border border-red-400/35" title="Mıknatıs">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-red-600/40"><svg class="w-5 h-5" viewBox="0 0 32 32" fill="none"><path d="M7 10v7a9 9 0 0 0 18 0v-7h-5v7a4 4 0 0 1-8 0v-7H7z" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/><rect x="6.5" y="5" width="6" height="5.5" rx="1.2" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/><rect x="19.5" y="5" width="6" height="5.5" rx="1.2" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/></svg></span>
+              <div class="h-2 flex-1 rounded-full bg-white/15 overflow-hidden"><div id="pu-bar-magnet" class="h-full bg-gradient-to-r from-red-500 to-rose-300 rounded-full" style="width:100%"></div></div>
+            </div>
+            <div id="pu-row-sneakers" class="hidden hud-pill flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 w-40 border border-emerald-400/35" title="Süper Bot">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-emerald-600/40"><svg class="w-5 h-5" viewBox="0 0 32 32" fill="none"><path d="M4 21.5c0-1.1.7-2 1.8-2.2l1.6-7.6c.3-1.4 1.8-2.1 3.1-1.5 1.8.8 3.6 2.1 5.6 3.2 2.4 1.3 5.2 1.8 7.5 2.5 2.1.6 3.6 2.3 3.9 4.4l.1 1.2H4z" fill="#10b981" stroke="#065f46" stroke-width="1.2" stroke-linejoin="round"/><path d="M3.5 21.5h25v2.2a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8v-2.2z" fill="#f8fafc" stroke="#475569" stroke-width="1.1"/></svg></span>
+              <div class="h-2 flex-1 rounded-full bg-white/15 overflow-hidden"><div id="pu-bar-sneakers" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full" style="width:100%"></div></div>
+            </div>
+            <div id="pu-row-double" class="hidden hud-pill flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 w-40 border border-amber-400/35" title="2X Skor">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-amber-500/40"><svg class="w-5 h-5" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="12.5" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><text x="16" y="20.5" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-weight="900" font-size="13">2X</text></svg></span>
+              <div class="h-2 flex-1 rounded-full bg-white/15 overflow-hidden"><div id="pu-bar-double" class="h-full bg-gradient-to-r from-amber-400 to-yellow-200 rounded-full" style="width:100%"></div></div>
+            </div>
+          </div>
         </div>
 
         <div class="pointer-events-auto flex items-start gap-2">
           <button id="btn-mute" aria-label="Sesi Aç veya Kapat"
-            class="glass-panel flex h-10 w-10 items-center justify-center rounded-xl text-white transition hover:bg-white/15 active:scale-95">
+            class="icon-btn flex h-10 w-10 items-center justify-center rounded-xl text-[#fcf5e5]">
             <i id="icon-mute" data-lucide="volume-2" class="w-5 h-5"></i>
           </button>
           <div class="flex flex-col items-end">
             <button id="btn-pause" aria-label="Duraklat"
-              class="glass-panel flex h-10 w-10 items-center justify-center rounded-xl text-white transition hover:bg-white/15 active:scale-95">
+              class="icon-btn flex h-10 w-10 items-center justify-center rounded-xl text-[#fcf5e5]">
               <i data-lucide="pause" class="w-5 h-5"></i>
             </button>
             <span id="fps-counter"
@@ -121,35 +189,40 @@
 
     <!-- IN-PAGE TOAST -->
     <div id="game-toast"
-      class="pointer-events-none fixed left-1/2 top-20 z-40 -translate-x-1/2 translate-y-2 opacity-0 transition-all duration-300">
-      <div id="game-toast-inner" class="glass-panel rounded-full px-4 py-2 text-xs sm:text-sm font-black text-amber-300 shadow-xl whitespace-nowrap"></div>
+      class="pointer-events-none fixed left-1/2 top-28 sm:top-24 z-40 -translate-x-1/2 translate-y-2 opacity-0 transition-all duration-300 max-w-[92vw]">
+      <div id="game-toast-inner" class="glass-panel rounded-full px-4 py-2 text-xs sm:text-sm font-black text-amber-300 shadow-xl text-center leading-tight"></div>
     </div>
 
     <!-- TITLE SCREEN -->
     <div id="title-screen"
-      class="overlay-fade fixed inset-0 z-20 flex flex-col items-center justify-between p-4 sm:p-6 pointer-events-none"
+      class="overlay-fade fixed inset-0 z-20 flex flex-col items-center justify-between gap-2 px-3 py-3 sm:p-6 pointer-events-none overflow-y-auto"
       style="background: linear-gradient(180deg, rgba(15,23,42,0.5) 0%, rgba(15,23,42,0) 28%, rgba(15,23,42,0) 64%, rgba(15,23,42,0.72) 100%);">
 
-      <div class="w-full flex flex-col items-center pt-2 sm:pt-4">
-        <div class="relative inline-flex flex-col items-end">
+      <div class="w-full flex flex-col items-center pt-7 sm:pt-5 gap-2.5">
+        <div id="logo-tap-target" class="pointer-events-auto relative inline-flex items-center justify-center px-2 pt-2 cursor-pointer select-none" title="Çopurlu Run">
           <img id="title-logo" src="./logo.png" alt="Çopurlu Run"
-            class="max-h-24 sm:max-h-32 w-auto max-w-[85vw] object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)] select-none"
+            class="max-h-20 sm:max-h-28 w-auto max-w-[78vw] object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.48)] select-none pointer-events-none"
             onerror="this.style.display='none'; var fb=document.getElementById('title-logo-fallback'); if(fb) fb.classList.remove('hidden');" />
-          <h1 id="title-logo-fallback" class="hidden title-shadow text-4xl sm:text-6xl font-black tracking-tight text-amber-50 leading-none text-center">
+          <h1 id="title-logo-fallback" class="hidden font-black tracking-tight text-[#fcf5e5] leading-none text-center whitespace-nowrap pointer-events-none"
+            style="font-size: clamp(1.85rem, 8.5vw, 3.6rem); text-shadow: 0 4px 0 #120f0d, 0 7px 0 rgba(18,15,13,0.45); -webkit-text-stroke: 1.5px #120f0d;">
             ÇOPURLU <span class="text-amber-400">RUN</span>
           </h1>
-          <div class="pointer-events-auto mt-1.5 inline-flex items-center gap-1.5">
-            <button id="btn-quality" type="button" aria-label="Grafik Kalitesi"
-              class="glass-panel inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold text-emerald-300 transition hover:bg-white/15 active:scale-95">
-              <i data-lucide="gauge" class="w-3 h-3"></i>
-              <span id="quality-label">Akıcı</span>
-            </button>
-            <button id="btn-fullscreen" type="button" aria-label="Tam Ekran"
-              class="glass-panel inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold text-slate-200 transition hover:bg-white/15 active:scale-95">
-              <i id="icon-fs" data-lucide="maximize-2" class="w-3 h-3"></i>
-              <span>Tam Ekran</span>
-            </button>
-          </div>
+          <span id="version-badge"
+            class="pointer-events-none absolute -top-1 right-0 translate-x-1 rounded-md bg-[#231f1b] border border-[#f59e0b]/80 px-1.5 py-0.5 text-[9px] font-black tracking-wide text-amber-300 leading-none shadow-[0_2px_0_#120f0d] whitespace-nowrap">
+            4.4 Beta
+          </span>
+        </div>
+        <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
+          <button id="btn-quality" type="button" aria-label="Grafik Kalitesi"
+            class="icon-btn inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-extrabold text-emerald-300">
+            <i data-lucide="gauge" class="w-3 h-3"></i>
+            <span id="quality-label">Akıcı</span>
+          </button>
+          <button id="btn-fullscreen" type="button" aria-label="Tam Ekran"
+            class="icon-btn inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-extrabold text-[#fcf5e5]">
+            <i id="icon-fs" data-lucide="maximize-2" class="w-3 h-3"></i>
+            <span>Tam Ekran</span>
+          </button>
         </div>
       </div>
 
@@ -229,7 +302,7 @@
         </div>
 
         <button id="btn-play"
-          class="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-600 px-8 py-3.5 text-lg font-black tracking-wider text-slate-950 shadow-[0_6px_0_#92400e,0_14px_28px_rgba(0,0,0,0.45)] transition hover:brightness-105 active:translate-y-1 active:shadow-[0_2px_0_#92400e]">
+          class="arcade-btn flex w-full items-center justify-center gap-2.5 rounded-2xl px-8 py-3.5 text-xl font-black tracking-wide uppercase">
           <i data-lucide="play" class="w-5 h-5 fill-slate-950"></i>
           <span>OYNA</span>
         </button>
@@ -252,7 +325,7 @@
         <p class="mt-1 text-xs font-medium text-slate-300">Çopurlu yolunda kısa mola</p>
         <div class="mt-5 flex flex-col gap-2.5">
           <button id="btn-resume"
-            class="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 py-3 text-sm font-black text-slate-950 transition hover:bg-amber-400 active:scale-[0.98]">
+            class="arcade-btn flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-black uppercase tracking-wide">
             <i data-lucide="play" class="w-4 h-4 fill-slate-950"></i>
             <span>DEVAM ET</span>
           </button>
@@ -281,7 +354,7 @@
         <p id="unlock-desc" class="mt-1 text-xs font-medium text-slate-300">Tebrikler! Yeni kostümü şimdi deneyebilirsin.</p>
         <div class="mt-5 flex flex-col gap-2">
           <button id="btn-use-unlock"
-            class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-amber-400 to-amber-600 py-3.5 text-base font-black text-slate-950 shadow-lg transition hover:brightness-105 active:scale-[0.98]">
+            class="arcade-btn flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-base font-black uppercase tracking-wide">
             <i data-lucide="check-circle-2" class="w-5 h-5"></i>
             <span>KULLAN</span>
           </button>
@@ -330,6 +403,55 @@
       </div>
     </div>
 
+    <!-- BETA DEVELOPER DIAGNOSTICS MODAL (Triple-click logo when BETA=true) -->
+    <div id="dev-modal" class="overlay-fade overlay-hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-5">
+      <div class="glass-panel w-full max-w-lg max-h-[88vh] rounded-2xl p-4 sm:p-5 flex flex-col gap-3 text-left overflow-hidden">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 class="text-base sm:text-lg font-black text-amber-300 truncate">Geliştirici Menüsü</h2>
+              <span id="dev-version-pill" class="rounded bg-amber-500/20 border border-amber-400/40 px-1.5 py-0.5 text-[10px] font-black text-amber-200 whitespace-nowrap">4.3 Beta</span>
+            </div>
+            <p class="text-[11px] font-semibold text-[#c9bca2]">Canlı FPS, draw call ve açılıştan beri tüm olay/hata kayıtları</p>
+          </div>
+          <button id="btn-dev-close" type="button" class="icon-btn shrink-0 rounded-xl px-3 py-1.5 text-xs font-black text-[#fcf5e5]">Kapat</button>
+        </div>
+
+        <div id="dev-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+          <div class="rounded-xl bg-[#181512] border border-[#3a332d] p-2">
+            <span class="block text-[9px] font-bold uppercase text-[#a89b84]">Anlık FPS</span>
+            <strong id="dev-fps-now" class="text-base font-black tabular-nums text-emerald-300">--</strong>
+          </div>
+          <div class="rounded-xl bg-[#181512] border border-[#3a332d] p-2">
+            <span class="block text-[9px] font-bold uppercase text-[#a89b84]">Min / Ort</span>
+            <strong id="dev-fps-range" class="text-sm font-black tabular-nums text-amber-300">-- / --</strong>
+          </div>
+          <div class="rounded-xl bg-[#181512] border border-[#3a332d] p-2">
+            <span class="block text-[9px] font-bold uppercase text-[#a89b84]">Drop (&lt;40)</span>
+            <strong id="dev-fps-drops" class="text-base font-black tabular-nums text-rose-300">0</strong>
+          </div>
+          <div class="rounded-xl bg-[#181512] border border-[#3a332d] p-2">
+            <span class="block text-[9px] font-bold uppercase text-[#a89b84]">Draw Call</span>
+            <strong id="dev-draw-calls" class="text-base font-black tabular-nums text-sky-300">--</strong>
+          </div>
+        </div>
+
+        <pre id="dev-log-output"
+          class="flex-1 min-h-[180px] max-h-[42vh] overflow-auto rounded-xl bg-[#120f0d] border border-[#3a332d] p-3 text-[11px] leading-relaxed font-mono text-[#e8dcc4] whitespace-pre-wrap break-words select-text"></pre>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-dev-copy" type="button"
+            class="arcade-btn flex-1 rounded-xl py-2.5 text-sm font-black uppercase tracking-wide">
+            Raporu Kopyala
+          </button>
+          <button id="btn-dev-clear" type="button"
+            class="icon-btn rounded-xl px-4 py-2.5 text-xs font-extrabold text-[#efe4cb]">
+            Temizle
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- GAME OVER MODAL -->
     <div id="gameover-screen" class="overlay-fade overlay-hidden fixed inset-0 z-30 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
       <div class="glass-panel w-full max-w-sm rounded-3xl p-6 text-center">
@@ -360,7 +482,7 @@
 
         <div class="mt-5 flex flex-col gap-2.5">
           <button id="btn-retry"
-            class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-amber-400 to-amber-600 py-3.5 text-base font-black text-slate-950 shadow-lg transition hover:brightness-105 active:scale-[0.98]">
+            class="arcade-btn flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-base font-black uppercase tracking-wide">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             <span>TEKRAR OYNA</span>
           </button>
@@ -385,6 +507,57 @@
     // ============================================================
     // 1. STORAGE & AUDIO ENGINE (Tone.js + Custom Audio File Hooks!)
     // ============================================================
+    // ============================================================
+    // 0. VERSION BADGE & BETA DEVELOPER TELEMETRY LOGGER
+    // ============================================================
+    const GAME_CFG = window.GAME_CONFIG || { VERSION: "4.4", BETA: true };
+    const GAME_VERSION_TEXT = GAME_CFG.BETA ? (GAME_CFG.VERSION + " Beta") : String(GAME_CFG.VERSION);
+    const versionBadgeEl = document.getElementById("version-badge");
+    if (versionBadgeEl) versionBadgeEl.textContent = GAME_VERSION_TEXT;
+    const devVersionPillEl = document.getElementById("dev-version-pill");
+    if (devVersionPillEl) devVersionPillEl.textContent = GAME_VERSION_TEXT;
+
+    const DEV_BOOT_MS = performance.now();
+    const devLogs = [];
+    const MAX_DEV_LOGS = 260;
+    const devTelemetry = {
+      fpsNow: 0,
+      fpsMin: 999,
+      fpsMax: 0,
+      fpsSum: 0,
+      fpsSamples: 0,
+      fpsDrops: 0,
+      lastDropLogMs: 0,
+      drawCalls: 0,
+      triangles: 0,
+      geometries: 0,
+      textures: 0
+    };
+
+    function devLog(tag, msg) {
+      const sec = ((performance.now() - DEV_BOOT_MS) / 1000).toFixed(2);
+      devLogs.push("[" + sec + "s] [" + tag + "] " + msg);
+      if (devLogs.length > MAX_DEV_LOGS) devLogs.shift();
+    }
+
+    devLog("BOOT", "Çopurlu Run v" + GAME_VERSION_TEXT + " başlatıldı");
+    devLog("ENV", "UA=" + (navigator.userAgent || "").slice(0, 90) + " | DPR=" + (window.devicePixelRatio || 1) + " | VP=" + window.innerWidth + "x" + window.innerHeight + " | Cores=" + (navigator.hardwareConcurrency || "?") + " | Mem=" + (navigator.deviceMemory || "?") + "GB");
+
+    window.addEventListener("error", (ev) => {
+      devLog("ERROR", (ev.message || "Bilinmeyen hata") + " @ " + (ev.filename ? ev.filename.split("/").pop() : "inline") + ":" + (ev.lineno || 0));
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      devLog("PROMISE_ERR", String(ev.reason && ev.reason.message ? ev.reason.message : ev.reason));
+    });
+
+    // Guard dt spike when user switches tabs or locks phone screen
+    document.addEventListener("visibilitychange", () => {
+      devLog("VIS", document.hidden ? "Sekme gizlendi" : "Sekme aktif");
+      if (!document.hidden && typeof lastTime !== "undefined") {
+        lastTime = performance.now();
+      }
+    });
+
     const STORAGE_KEY = "copurlu_run_best_v5";
     let bestScore = 0;
     try { bestScore = parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10) || 0; } catch (e) { bestScore = 0; }
@@ -654,15 +827,29 @@
         return this.muted;
       }
 
-      playJump() { if (this.ready && !this.muted) this.jumpSynth.triggerAttackRelease("C3", "8n"); }
-      playSlide() { if (this.ready && !this.muted) this.slideNoise.triggerAttackRelease("8n"); }
-      playLane() { if (this.ready && !this.muted) this.laneSynth.triggerAttackRelease("E5", "32n"); }
+      playJump() {
+        if (!this.ready || this.muted) return;
+        const ms = performance.now(); if (this._lastJump && ms - this._lastJump < 65) return; this._lastJump = ms;
+        try { this.jumpSynth.triggerAttackRelease("C3", "8n", Tone.now() + 0.002); } catch (e) {}
+      }
+      playSlide() {
+        if (!this.ready || this.muted) return;
+        const ms = performance.now(); if (this._lastSlide && ms - this._lastSlide < 65) return; this._lastSlide = ms;
+        try { this.slideNoise.triggerAttackRelease("8n", Tone.now() + 0.002); } catch (e) {}
+      }
+      playLane() {
+        if (!this.ready || this.muted) return;
+        const ms = performance.now(); if (this._lastLane && ms - this._lastLane < 50) return; this._lastLane = ms;
+        try { this.laneSynth.triggerAttackRelease("E5", "32n", Tone.now() + 0.002); } catch (e) {}
+      }
       playPrincipalAlert() {
         if (!this.ready || this.muted) return;
-        const now = Tone.now();
-        this.puSynth.triggerAttackRelease("A4", "16n", now);
-        this.puSynth.triggerAttackRelease("E5", "16n", now + 0.12);
-        this.puSynth.triggerAttackRelease("A5", "8n", now + 0.24);
+        try {
+          const now = Tone.now() + 0.005;
+          this.puSynth.triggerAttackRelease("A4", "16n", now);
+          this.puSynth.triggerAttackRelease("E5", "16n", now + 0.12);
+          this.puSynth.triggerAttackRelease("A5", "8n", now + 0.24);
+        } catch (e) {}
       }
       playRuler() {
         if (!this.ready || this.muted) return;
@@ -692,15 +879,20 @@
           this.jumpSynth.triggerAttackRelease("G2", "32n", now + 0.02);
         } catch (e) {}
       }
-      playStep() { if (this.ready && !this.muted) this.stepSynth.triggerAttackRelease("G1", "32n"); }
+      playStep() {
+        if (!this.ready || this.muted) return;
+        const ms = performance.now(); if (this._lastStep && ms - this._lastStep < 95) return; this._lastStep = ms;
+        try { this.stepSynth.triggerAttackRelease("G1", "32n", Tone.now() + 0.002); } catch (e) {}
+      }
 
       playDon() {
         if (!this.ready || this.muted) return;
         const now = performance.now();
+        if (now - this.lastDon < 42) return;
         this.combo = (now - this.lastDon < 750) ? Math.min(this.combo + 1, 8) : 0;
         this.lastDon = now;
         const notes = ["C5", "D5", "E5", "G5", "A5", "C6", "D6", "E6", "G6"];
-        this.donSynth.triggerAttackRelease(notes[this.combo], "16n");
+        try { this.donSynth.triggerAttackRelease(notes[this.combo], "16n", Tone.now() + 0.002); } catch (e) {}
       }
 
       playHorn() {
@@ -722,8 +914,11 @@
 
       playPowerup() {
         if (!this.ready || this.muted) return;
-        const t = Tone.now();
-        ["C5", "E5", "G5", "C6"].forEach((n, idx) => this.puSynth.triggerAttackRelease(n, "16n", t + idx * 0.065));
+        const ms = performance.now(); if (this._lastPu && ms - this._lastPu < 120) return; this._lastPu = ms;
+        try {
+          const t = Tone.now() + 0.005;
+          ["C5", "E5", "G5", "C6"].forEach((n, idx) => this.puSynth.triggerAttackRelease(n, "16n", t + idx * 0.065));
+        } catch (e) {}
       }
 
       playCrash() {
@@ -1140,13 +1335,16 @@
       }
 
       const laneCenters = [104, 256, 408];
+      // Subtle lane separation seams (crisp gameplay readability without harsh brown stripes!)
+      for (const sx of [179, 333]) {
+        ctx.fillStyle = "rgba(244,225,186,0.34)";
+        for (let y = 0; y < 512; y += 64) ctx.fillRect(sx - 2.5, y + 10, 5, 34);
+      }
       for (const cx of laneCenters) {
-        for (const off of [-34, 34]) {
-          ctx.fillStyle = "rgba(54,30,12,0.48)"; ctx.fillRect(cx + off - 13, 0, 26, 512);
-          bctx.fillStyle = "rgba(25,25,25,0.6)"; bctx.fillRect(cx + off - 13, 0, 26, 512);
+        for (const off of [-32, 32]) {
+          ctx.fillStyle = "rgba(74,44,20,0.22)"; ctx.fillRect(cx + off - 10, 0, 20, 512);
+          bctx.fillStyle = "rgba(35,35,35,0.4)"; bctx.fillRect(cx + off - 10, 0, 20, 512);
         }
-        ctx.fillStyle = "rgba(232,206,165,0.24)";
-        for (let y = 0; y < 512; y += 64) ctx.fillRect(cx - 2.5, y + 14, 5, 28);
       }
 
       const map = new THREE.CanvasTexture(c), bump = new THREE.CanvasTexture(b);
@@ -1201,25 +1399,113 @@
       new THREE.MeshBasicMaterial({ map: createSkyTexture(), side: THREE.BackSide, fog: false })
     );
     scene.add(skyDome);
-    scene.fog = new THREE.FogExp2(0xdcc39b, 0.0064);
+    scene.fog = new THREE.FogExp2(0xe8cba0, 0.0058);
 
-    // Lightweight shader engine swap: route all MeshStandardMaterial calls to fast per-vertex MeshLambertMaterial
-    // so smartboards & mobile GPUs run 3-5x smoother with ZERO removed visuals, textures, or objects.
+    // ============================================================
+    // 3A. PERFORMANCE & STYLIZED SHADER ENGINE (Curved World + Matcap + Blob Shadows)
+    // ============================================================
+    const WORLD_CURVE = { value: 0.0 };
+
+    function applyWorldCurve(mat) {
+      // Disabled vertex curvature warp: prevents objects, shadows & pipes from detaching or stretching!
+      return mat;
+    }
+
+    // Procedural Stylized Matcap texture (warm golden Mediterranean sun + cool sky bounce rim)
+    const stylizedMatcapTex = (() => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 128;
+      const ctx = c.getContext("2d");
+      const bg = ctx.createRadialGradient(64, 64, 6, 64, 64, 64);
+      bg.addColorStop(0.0, "#fff8e7");
+      bg.addColorStop(0.55, "#d8d0c2");
+      bg.addColorStop(0.86, "#7b8fa8");
+      bg.addColorStop(1.0, "#4b5568");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 128, 128);
+      // Crisp studio softbox key highlight + warm bounce for premium stylized sheen
+      const key = ctx.createRadialGradient(84, 34, 2, 84, 34, 42);
+      key.addColorStop(0.0, "rgba(255, 255, 248, 0.96)");
+      key.addColorStop(0.28, "rgba(255, 236, 190, 0.55)");
+      key.addColorStop(0.65, "rgba(255, 222, 160, 0.16)");
+      key.addColorStop(1.0, "rgba(255, 222, 160, 0)");
+      ctx.fillStyle = key;
+      ctx.fillRect(0, 0, 128, 128);
+      // Subtle cool rim bounce from left
+      const rim = ctx.createRadialGradient(26, 78, 2, 26, 78, 34);
+      rim.addColorStop(0.0, "rgba(150, 200, 255, 0.38)");
+      rim.addColorStop(1.0, "rgba(150, 200, 255, 0)");
+      ctx.fillStyle = rim;
+      ctx.fillRect(0, 0, 128, 128);
+      const tex = new THREE.CanvasTexture(c);
+      return tex;
+    })();
+
+    // Shared soft radial contact shadow texture (replaces expensive double-pass shadowMap!)
+    const blobShadowTex = (() => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 64;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(32, 32, 4, 32, 32, 31);
+      g.addColorStop(0.0, "rgba(12, 16, 10, 0.56)");
+      g.addColorStop(0.58, "rgba(12, 16, 10, 0.24)");
+      g.addColorStop(1.0, "rgba(12, 16, 10, 0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    })();
+    const sharedBlobGeo = new THREE.PlaneGeometry(1, 1);
+    const sharedBlobMat = new THREE.MeshBasicMaterial({
+      map: blobShadowTex,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2
+    });
+    function createContactShadow(w, l, yOffset = 0.025) {
+      const m = new THREE.Mesh(sharedBlobGeo, sharedBlobMat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = yOffset;
+      m.scale.set(w, l, 1);
+      m.renderOrder = 1;
+      return m;
+    }
+
+    // Route BOTH MeshStandardMaterial AND MeshPhysicalMaterial to ultra-fast stylized materials
     const _OrigStandardMat = THREE.MeshStandardMaterial;
-    THREE.MeshStandardMaterial = function (params) {
+    const _OrigPhysicalMat = THREE.MeshPhysicalMaterial;
+    const _OrigLambertMat = THREE.MeshLambertMaterial;
+    function _makeFastStylizedMat(params) {
       const p = {};
+      let useMatcap = false;
       if (params) {
-        const drop = { roughness: 1, metalness: 1, bumpMap: 1, bumpScale: 1, roughnessMap: 1, metalnessMap: 1, envMapIntensity: 1, normalMap: 1, normalScale: 1 };
+        if ((params.metalness && params.metalness >= 0.25) || (params.roughness !== undefined && params.roughness <= 0.42)) {
+          useMatcap = !params.emissive && !params.transparent && !params.map;
+        }
+        const drop = {
+          roughness: 1, metalness: 1, bumpMap: 1, bumpScale: 1,
+          roughnessMap: 1, metalnessMap: 1, envMapIntensity: 1,
+          normalMap: 1, normalScale: 1, clearcoat: 1, clearcoatRoughness: 1
+        };
         for (const k in params) {
           if (!drop[k]) p[k] = params[k];
         }
       }
-      return new THREE.MeshLambertMaterial(p);
-    };
+      if (useMatcap) {
+        p.matcap = stylizedMatcapTex;
+        return applyWorldCurve(new THREE.MeshMatcapMaterial(p));
+      }
+      return applyWorldCurve(new _OrigLambertMat(p));
+    }
+    THREE.MeshStandardMaterial = function (params) { return _makeFastStylizedMat(params); };
     THREE.MeshStandardMaterial.prototype = _OrigStandardMat.prototype;
+    THREE.MeshPhysicalMaterial = function (params) { return _makeFastStylizedMat(params); };
+    THREE.MeshPhysicalMaterial.prototype = _OrigPhysicalMat.prototype;
+    THREE.MeshLambertMaterial = function (params) { return applyWorldCurve(new _OrigLambertMat(params)); };
+    THREE.MeshLambertMaterial.prototype = _OrigLambertMat.prototype;
 
     const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 195);
-    const renderer = new THREE.WebGLRenderer({ antialias: false, stencil: false, powerPreference: "high-performance" });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: false, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = false;
@@ -1228,11 +1514,11 @@
     renderer.toneMappingExposure = 1.05;
     wrap.appendChild(renderer.domElement);
 
-    const hemiLight = new THREE.HemisphereLight(0xfff7e6, 0x6b4223, 0.96);
+    const hemiLight = new THREE.HemisphereLight(0xfff3d6, 0x6b4423, 1.02);
     scene.add(hemiLight);
-    const sunLight = new THREE.DirectionalLight(0xfff1d2, 1.25);
+    const sunLight = new THREE.DirectionalLight(0xffe4b5, 1.32);
     sunLight.position.set(22, 34, 18);
-    sunLight.castShadow = true;
+    sunLight.castShadow = false;
     sunLight.shadow.mapSize.width = 512; sunLight.shadow.mapSize.height = 512;
     sunLight.shadow.camera.near = 6; sunLight.shadow.camera.far = 96;
     sunLight.shadow.camera.left = -18; sunLight.shadow.camera.right = 18;
@@ -1240,27 +1526,27 @@
     sunLight.shadow.bias = -0.001;
     scene.add(sunLight);
 
-    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.42);
+    const fillLight = new THREE.DirectionalLight(0x7fb5ff, 0.52);
     fillLight.position.set(-18, 14, -12);
     scene.add(fillLight);
 
     const surfaceEnvMeshes = [];
-    const mtBackMat = new THREE.MeshLambertMaterial({ color: 0x668371 });
-    const mtFrontMat = new THREE.MeshLambertMaterial({ color: 0x547547 });
-    for (let i = 0; i < 11; i++) {
-      const mh = 22 + (i % 3) * 12 + Math.random() * 8, mw = 30 + Math.random() * 18;
-      const m = new THREE.Mesh(new THREE.ConeGeometry(mw, mh, 7), i % 2 === 0 ? mtBackMat : mtFrontMat);
-      m.position.set(-115 + i * 24, mh * 0.42 - 2, -138 - (i % 2) * 16);
+    const mtBackMat = new _OrigLambertMat({ color: 0x6f9282 });
+    const mtFrontMat = new _OrigLambertMat({ color: 0x577c4e });
+    for (let i = 0; i < 13; i++) {
+      const mh = 26 + (i % 3) * 11 + Math.random() * 6, mw = 34 + Math.random() * 16;
+      const m = new THREE.Mesh(new THREE.ConeGeometry(mw, mh, 8), i % 2 === 0 ? mtBackMat : mtFrontMat);
+      m.position.set(-130 + i * 22, mh * 0.42 - 2, -136 - (i % 2) * 14);
       m.updateMatrix(); m.matrixAutoUpdate = false;
       scene.add(m); surfaceEnvMeshes.push(m);
     }
 
-    const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.88, fog: false });
+    const cloudMat = new THREE.MeshBasicMaterial({ color: 0xfffaf0, transparent: true, opacity: 0.82, fog: false });
     const clouds = [];
     for (let i = 0; i < 6; i++) {
       const cg = new THREE.Group();
       for (let j = 0; j < 3; j++) {
-        const puff = new THREE.Mesh(new THREE.SphereGeometry(2.6 + Math.random() * 1.4, 10, 8), cloudMat);
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(2.6 + Math.random() * 1.4, 14, 10), cloudMat);
         puff.position.set((j - 1) * 3.0, Math.random() * 0.6, Math.random() * 0.4);
         puff.scale.set(1.5, 0.65, 0.85); cg.add(puff);
       }
@@ -1276,7 +1562,7 @@
     const ROAD_WIDTH = LANE_WIDTH * 3 + 1.8;
 
     const roadMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(ROAD_WIDTH, 230),
+      new THREE.PlaneGeometry(ROAD_WIDTH, 230, 1, 32),
       new THREE.MeshLambertMaterial({ color: 0xb0987f, map: roadMaps.map })
     );
     roadMesh.rotation.x = -Math.PI / 2; roadMesh.position.set(0, 0, -90); roadMesh.receiveShadow = true;
@@ -1285,10 +1571,10 @@
     const grassMat = new THREE.MeshLambertMaterial({ map: grassTex });
     const woodMat = new THREE.MeshLambertMaterial({ map: woodTex });
     for (const side of [-1, 1]) {
-      const field = new THREE.Mesh(new THREE.PlaneGeometry(100, 230), grassMat);
+      const field = new THREE.Mesh(new THREE.PlaneGeometry(100, 230, 1, 32), grassMat);
       field.rotation.x = -Math.PI / 2; field.position.set(side * (ROAD_WIDTH / 2 + 51.4), -0.06, -90);
       field.receiveShadow = true; scene.add(field); surfaceEnvMeshes.push(field);
-      const bank = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.28, 230), new THREE.MeshLambertMaterial({ color: 0x5c361a }));
+      const bank = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.28, 230, 1, 1, 32), new THREE.MeshLambertMaterial({ color: 0x5c361a }));
       bank.position.set(side * (ROAD_WIDTH / 2 + 0.72), 0.1, -90); bank.receiveShadow = true; scene.add(bank); surfaceEnvMeshes.push(bank);
     }
 
@@ -1304,25 +1590,66 @@
 
     const signTexCopurlu = createSignTexture("ÇOPURLU", "MERSİN 33", "#15803d");
 
+    // Pure-JS BufferGeometry merger for collapsing multi-mesh props into 1 draw call each!
+    function mergeGeoParts(parts) {
+      let totalVerts = 0;
+      const expanded = [];
+      for (const item of parts) {
+        const g = item.geo.index ? item.geo.toNonIndexed() : item.geo.clone();
+        if (item.matrix) g.applyMatrix4(item.matrix);
+        const pos = g.attributes.position;
+        if (!g.attributes.normal) g.computeVertexNormals();
+        expanded.push(g);
+        totalVerts += pos.count;
+      }
+      const posArr = new Float32Array(totalVerts * 3);
+      const normArr = new Float32Array(totalVerts * 3);
+      let off = 0;
+      for (const g of expanded) {
+        const p = g.attributes.position.array;
+        const n = g.attributes.normal.array;
+        posArr.set(p, off);
+        normArr.set(n, off);
+        off += p.length;
+        g.dispose();
+      }
+      const merged = new THREE.BufferGeometry();
+      merged.setAttribute("position", new THREE.BufferAttribute(posArr, 3));
+      merged.setAttribute("normal", new THREE.BufferAttribute(normArr, 3));
+      return merged;
+    }
+
+    const _m4 = new THREE.Matrix4();
+    const _q = new THREE.Quaternion();
+    const _s = new THREE.Vector3(1, 1, 1);
+    const _v = new THREE.Vector3();
+    function _makeMat4(x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+      _q.setFromEuler(new THREE.Euler(rx, ry, rz));
+      _v.set(x, y, z);
+      _s.set(sx, sy, sz);
+      return new THREE.Matrix4().compose(_v, _q, _s);
+    }
+
+    // Shared merged static geometries (cuts draw calls from 793 -> ~180 & geometries from 954 -> ~150!)
+    const sharedTreeTrunkGeo = new THREE.CylinderGeometry(0.19, 0.34, 2.3, 8);
+    sharedTreeTrunkGeo.translate(0, 1.15, 0);
+    const sharedTreeCanopyGeo = mergeGeoParts([
+      { geo: new THREE.IcosahedronGeometry(1.55, 1), matrix: _makeMat4(0, 2.9, 0) },
+      { geo: new THREE.IcosahedronGeometry(1.05, 1), matrix: _makeMat4(0.75, 3.3, 0.35) },
+      { geo: new THREE.IcosahedronGeometry(1.0, 1), matrix: _makeMat4(-0.7, 3.15, -0.25) },
+      { geo: new THREE.IcosahedronGeometry(0.9, 1), matrix: _makeMat4(0.1, 3.9, -0.1) }
+    ]);
+    const sharedTreeLemonsGeo = mergeGeoParts([0, 1, 2, 3, 4, 5].map((i) => {
+      const ang = (i / 6) * Math.PI * 2;
+      return { geo: new THREE.SphereGeometry(0.17, 6, 5), matrix: _makeMat4(Math.cos(ang) * 1.44, 2.45 + (i % 2) * 0.7, Math.sin(ang) * 1.44) };
+    }));
+
     function createLemonTree() {
       const g = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.34, 2.3, 10), trunkMat);
-      trunk.position.y = 1.15; trunk.castShadow = true; g.add(trunk);
-      const puffs = [
-        { x: 0, y: 2.9, z: 0, r: 1.55, m: leafMat },
-        { x: 0.75, y: 3.3, z: 0.35, r: 1.05, m: leafLightMat },
-        { x: -0.7, y: 3.15, z: -0.25, r: 1.0, m: leafMat },
-        { x: 0.1, y: 3.9, z: -0.1, r: 0.9, m: leafLightMat }
-      ];
-      for (const p of puffs) {
-        const c = new THREE.Mesh(new THREE.IcosahedronGeometry(p.r, 1), p.m);
-        c.position.set(p.x, p.y, p.z); c.castShadow = true; g.add(c);
-      }
-      for (let i = 0; i < 6; i++) {
-        const ang = (i / 6) * Math.PI * 2;
-        const f = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), lemonMat);
-        f.position.set(Math.cos(ang) * 1.44, 2.45 + (i % 2) * 0.7, Math.sin(ang) * 1.44); g.add(f);
-      }
+      g.add(new THREE.Mesh(sharedTreeTrunkGeo, trunkMat));
+      g.add(new THREE.Mesh(sharedTreeCanopyGeo, leafMat));
+      g.add(new THREE.Mesh(sharedTreeLemonsGeo, lemonMat));
+      g.add(createContactShadow(3.5, 3.5, 0.02));
       return g;
     }
 
@@ -1382,43 +1709,55 @@
     const poleMat = new THREE.MeshLambertMaterial({ color: 0x4b382a });
     const orangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 });
 
+    const sharedBushMergedGeo = mergeGeoParts([
+      { geo: bushGeo, matrix: _makeMat4(0, 0.55, 0, 0, 0, 0, 1.3, 0.85, 1.0) },
+      { geo: bushGeo, matrix: _makeMat4(0.72, 0.44, 0.3, 0, 0, 0, 0.88, 0.72, 0.85) },
+      { geo: bushGeo, matrix: _makeMat4(-0.65, 0.42, -0.2, 0, 0, 0, 0.82, 0.68, 0.8) }
+    ]);
+    const sharedPoleMergedGeo = mergeGeoParts([
+      { geo: poleGeo, matrix: _makeMat4(0, 3.8, 0) },
+      { geo: poleArmGeo, matrix: _makeMat4(0, 7.1, 0) }
+    ]);
+    const sharedCratesMergedGeo = mergeGeoParts([
+      { geo: crateGeo, matrix: _makeMat4(0, 0.325, 0) },
+      { geo: crateGeo, matrix: _makeMat4(0.1, 0.97, 0.05, 0, 0.25, 0) }
+    ]);
+    const sharedCrateLemonsGeo = mergeGeoParts([0, 1, 2, 3].map((i) => ({
+      geo: lemonSmallGeo, matrix: _makeMat4(-0.28 + i * 0.2, 1.32, (i % 2) * 0.16 - 0.08)
+    })));
+    const sharedHayStackMergedGeo = mergeGeoParts([
+      { geo: hayStackGeo, matrix: _makeMat4(0, 0.75, 0, 0, 0, Math.PI / 2) },
+      { geo: hayStackGeo, matrix: _makeMat4(0, 0.75, 1.55, 0, 0, Math.PI / 2) },
+      { geo: hayStackGeo, matrix: _makeMat4(0, 1.88, 0.78, 0, 0, Math.PI / 2) }
+    ]);
+
     function createBushCluster() {
-      const g = new THREE.Group();
-      const b1 = new THREE.Mesh(bushGeo, leafMat); b1.position.set(0, 0.55, 0); b1.scale.set(1.3, 0.85, 1.0); g.add(b1);
-      const b2 = new THREE.Mesh(bushGeo, leafLightMat); b2.position.set(0.72, 0.44, 0.3); b2.scale.set(0.88, 0.72, 0.85); g.add(b2);
-      const b3 = new THREE.Mesh(bushGeo, leafMat); b3.position.set(-0.65, 0.42, -0.2); b3.scale.set(0.82, 0.68, 0.8); g.add(b3);
-      return g;
+      return new THREE.Mesh(sharedBushMergedGeo, leafMat);
     }
 
     function createUtilityPole() {
-      const g = new THREE.Group();
-      const p = new THREE.Mesh(poleGeo, poleMat); p.position.y = 3.8; g.add(p);
-      const arm = new THREE.Mesh(poleArmGeo, poleMat); arm.position.set(0, 7.1, 0); g.add(arm);
-      return g;
+      return new THREE.Mesh(sharedPoleMergedGeo, poleMat);
     }
 
     function createRoadsideCrates() {
       const g = new THREE.Group();
-      const c1 = new THREE.Mesh(crateGeo, crateWoodMat); c1.position.set(0, 0.325, 0); g.add(c1);
-      const c2 = new THREE.Mesh(crateGeo, crateWoodMat); c2.position.set(0.1, 0.97, 0.05); c2.rotation.y = 0.25; g.add(c2);
-      for (let i = 0; i < 4; i++) {
-        const l = new THREE.Mesh(lemonSmallGeo, i % 2 === 0 ? lemonMat : orangeMat);
-        l.position.set(-0.28 + i * 0.2, 1.32, (i % 2) * 0.16 - 0.08); g.add(l);
-      }
+      g.add(new THREE.Mesh(sharedCratesMergedGeo, crateWoodMat));
+      g.add(new THREE.Mesh(sharedCrateLemonsGeo, lemonMat));
       return g;
     }
 
     function createFieldHayStack() {
-      const g = new THREE.Group();
-      const h1 = new THREE.Mesh(hayStackGeo, hayStackMat); h1.rotation.z = Math.PI / 2; h1.position.set(0, 0.75, 0); g.add(h1);
-      const h2 = new THREE.Mesh(hayStackGeo, hayStackMat); h2.rotation.z = Math.PI / 2; h2.position.set(0, 0.75, 1.55); g.add(h2);
-      const h3 = new THREE.Mesh(hayStackGeo, hayStackMat); h3.rotation.z = Math.PI / 2; h3.position.set(0, 1.88, 0.78); g.add(h3);
-      return g;
+      return new THREE.Mesh(sharedHayStackMergedGeo, hayStackMat);
     }
 
     const sceneryChunks = [];
     const CHUNK_COUNT = 16;
     const CHUNK_LEN = 12;
+    const sharedFenceSegGeo = mergeGeoParts([
+      { geo: fencePostGeo, matrix: _makeMat4(0, 0.72, 0) },
+      { geo: fenceRailGeo, matrix: _makeMat4(0, 1.05, -CHUNK_LEN / 2) },
+      { geo: fenceRail2Geo, matrix: _makeMat4(0, 0.56, -CHUNK_LEN / 2) }
+    ]);
     // ONE single rare Çopurlu sign tucked on chunk 4 (instead of repeating everywhere!)
     // Standalone ONE-OFF rare Çopurlu sign (NOT inside looping chunks — only appears ~every 520 m!)
     const rareRoadSign = createDoubleSidedSign(signTexCopurlu);
@@ -1433,12 +1772,8 @@
 
       for (const side of [-1, 1]) {
         const fx = side * (ROAD_WIDTH / 2 + 1.15);
-        const post = new THREE.Mesh(fencePostGeo, woodMat);
-        post.position.set(fx, 0.72, 0); cg.add(post);
-        const rail = new THREE.Mesh(fenceRailGeo, woodMat);
-        rail.position.set(fx, 1.05, -CHUNK_LEN / 2); cg.add(rail);
-        const rail2 = new THREE.Mesh(fenceRail2Geo, woodMat);
-        rail2.position.set(fx, 0.56, -CHUNK_LEN / 2); cg.add(rail2);
+        const fence = new THREE.Mesh(sharedFenceSegGeo, woodMat);
+        fence.position.set(fx, 0, 0); cg.add(fence);
 
         // Rich, varied Mersin village roadside scenery!
         if (i % 2 === 0) {
@@ -1788,11 +2123,8 @@
     const leftLeg = createLeg(-1), rightLeg = createLeg(1);
     playerBody.add(leftLeg, rightLeg);
 
-    const shadowBlob = new THREE.Mesh(
-      new THREE.CircleGeometry(0.76, 18),
-      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, polygonOffset: true, polygonOffsetFactor: -3 })
-    );
-    shadowBlob.rotation.x = -Math.PI / 2; shadowBlob.position.y = 0.04; scene.add(shadowBlob);
+    const shadowBlob = createContactShadow(1.65, 1.65, 0.035);
+    scene.add(shadowBlob);
 
     function applySkin(skin) {
       if (!isSkinUnlocked(skin)) {
@@ -1805,8 +2137,8 @@
       document.querySelectorAll(".skin-btn").forEach(btn => {
         const active = btn.dataset.skin === skin;
         btn.className = active
-          ? "skin-btn relative flex items-center gap-2 rounded-xl px-2.5 py-2 text-left transition bg-amber-500 text-slate-950 ring-2 ring-amber-300 shadow-md"
-          : "skin-btn relative flex items-center gap-2 rounded-xl px-2.5 py-2 text-left transition bg-white/5 text-slate-200 hover:bg-white/12 border border-white/10";
+          ? "skin-btn relative flex items-center gap-2 rounded-xl px-2.5 py-2 text-left transition bg-[#f59e0b] text-[#181411] border-2 border-[#120f0d] shadow-[0_3px_0_#92400e]"
+          : "skin-btn relative flex items-center gap-2 rounded-xl px-2.5 py-2 text-left transition bg-[#2e2924] text-[#efe4cb] hover:bg-[#3a332d] border-2 border-[#120f0d]";
       });
 
       // Reset all optional accessories & textures
@@ -1857,8 +2189,8 @@
       document.querySelectorAll(".mode-btn").forEach(btn => {
         const active = btn.dataset.mode === mode;
         btn.className = active
-          ? "mode-btn flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow-sm"
-          : "mode-btn flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition text-slate-200 hover:bg-white/10";
+          ? "mode-btn flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-black transition bg-[#22c55e] text-[#102016] border-2 border-[#120f0d] shadow-[0_3px_0_#14532d]"
+          : "mode-btn flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition text-[#efe4cb] hover:bg-[#342e28] border-2 border-transparent";
       });
       const classicSel = document.getElementById("classic-skin-selector");
       const catSel = document.getElementById("cat-skin-selector");
@@ -1935,11 +2267,7 @@
         catLegs.push({ pivot: lp, phase: (lx < 0 ? 0 : Math.PI) + (lz < 0 ? 0 : Math.PI * 0.7) });
       }
     }
-    const catShadow = new THREE.Mesh(
-      new THREE.CircleGeometry(0.55, 14),
-      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, polygonOffset: true, polygonOffsetFactor: -3 })
-    );
-    catShadow.rotation.x = -Math.PI / 2; catShadow.position.y = 0.035;
+    const catShadow = createContactShadow(1.15, 1.35, 0.032);
     catGroup.visible = false;
     scene.add(catGroup);
     scene.add(catShadow);
@@ -2002,16 +2330,17 @@
     const donSewerBandMat = new THREE.MeshStandardMaterial({ color: 0x264d30, roughness: 0.68 });
     const donSewerGlowMat = new THREE.MeshBasicMaterial({ color: 0x86efac, transparent: true, opacity: 0.28, side: THREE.DoubleSide });
 
+    const sharedDonBodyMergedGeo = mergeGeoParts([
+      { geo: donBodyGeo, matrix: _makeMat4(0, 0.04, 0) },
+      { geo: donLegGeo, matrix: _makeMat4(-0.26, -0.2, 0, 0, 0, 0.08) },
+      { geo: donLegGeo, matrix: _makeMat4(0.26, -0.2, 0, 0, 0, -0.08) }
+    ]);
     function createGreyDonMesh(dirty = false) {
       const g = new THREE.Group();
       const bMat = dirty ? donSewerBandMat : donBandMat;
       const gMat = dirty ? donSewerMat : donGrayMat;
-      const rMat = dirty ? donSewerGlowMat : glowMat;
       const band = new THREE.Mesh(donBandGeo, bMat); band.position.y = 0.28; g.add(band);
-      const body = new THREE.Mesh(donBodyGeo, gMat); body.position.y = 0.04; g.add(body);
-      const legL = new THREE.Mesh(donLegGeo, gMat); legL.position.set(-0.26, -0.2, 0); legL.rotation.z = 0.08; g.add(legL);
-      const legR = new THREE.Mesh(donLegGeo, gMat); legR.position.set(0.26, -0.2, 0); legR.rotation.z = -0.08; g.add(legR);
-      const seam = new THREE.Mesh(donSeamGeo, donSeamMat); seam.position.set(0, 0, 0); g.add(seam);
+      const body = new THREE.Mesh(sharedDonBodyMergedGeo, gMat); g.add(body);
       g.scale.setScalar(1.06); return g;
     }
 
@@ -2104,14 +2433,21 @@
     const amberMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
     const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.6 });
 
+    const _wheelGeoCache = Object.create(null);
     function makeWheel(radius, width) {
+      const key = radius.toFixed(2) + "_" + width.toFixed(2);
+      let entry = _wheelGeoCache[key];
+      if (!entry) {
+        const tireGeo = new THREE.CylinderGeometry(radius, radius, width, 14);
+        tireGeo.rotateZ(Math.PI / 2);
+        const rimGeo = new THREE.CylinderGeometry(radius * 0.56, radius * 0.56, width + 0.04, 10);
+        rimGeo.rotateZ(Math.PI / 2);
+        entry = { tireGeo, rimGeo };
+        _wheelGeoCache[key] = entry;
+      }
       const wg = new THREE.Group();
-      const tire = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, width, 18), tireMat);
-      tire.rotation.z = Math.PI / 2; tire.castShadow = true; wg.add(tire);
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.56, radius * 0.56, width + 0.04, 12), rimMat);
-      rim.rotation.z = Math.PI / 2; wg.add(rim);
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.22, radius * 0.22, width + 0.08, 8), chromeMat);
-      hub.rotation.z = Math.PI / 2; wg.add(hub);
+      wg.add(new THREE.Mesh(entry.tireGeo, tireMat));
+      wg.add(new THREE.Mesh(entry.rimGeo, rimMat));
       return wg;
     }
 
@@ -2158,6 +2494,7 @@
         const ramp = createSolidWedgeRamp(2.54, DECK_Y, 6.5);
         ramp.position.set(0, 0, HALF_L); g.add(ramp);
       }
+      g.add(createContactShadow(3.3, HALF_L * 2 + 1.6, 0.03));
       return g;
     }
 
@@ -2257,6 +2594,7 @@
           const w = makeWheel(0.58, 0.36); w.position.set(sx, 0.58, wz); g.add(w); wheels.push(w);
         }
       }
+      g.add(createContactShadow(3.5, 12.2, 0.03));
       g.userData.wheels = wheels;
       return g;
     }
@@ -2350,11 +2688,12 @@
       ctx.fillStyle = "rgba(134, 239, 172, 0.22)";
       ctx.fillRect(168, 0, 10, 512);
       ctx.fillRect(334, 0, 10, 512);
-      // Wet puddles
-      for (let i = 0; i < 8; i++) {
-        const px = Math.random() * 512, py = Math.random() * 512, pr = 24 + Math.random() * 44;
+      // Crisp reflective moss-sheen streaks along tile joints
+      for (let i = 0; i < 10; i++) {
+        const px = Math.random() * 512, py = Math.random() * 512, pr = 18 + Math.random() * 34;
         const g = ctx.createRadialGradient(px, py, 2, px, py, pr);
-        g.addColorStop(0, "rgba(34, 197, 94, 0.26)");
+        g.addColorStop(0, "rgba(74, 222, 128, 0.16)");
+        g.addColorStop(0.6, "rgba(22, 101, 52, 0.08)");
         g.addColorStop(1, "rgba(20, 40, 28, 0)");
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
       }
@@ -2378,7 +2717,7 @@
     scene.add(sewerGroup);
 
     // Wide playable floor (3 lanes comfortably inside raised sidewalk curbs)
-    const sewerFloor = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 220), sewerFloorMat);
+    const sewerFloor = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 220, 1, 28), sewerFloorMat);
     sewerFloor.rotation.x = -Math.PI / 2;
     sewerFloor.position.set(0, 0, -82);
     sewerFloor.receiveShadow = true;
@@ -2386,11 +2725,11 @@
 
     // Extra-wide raised sidewalks/curbs (impassable visual space!)
     for (const side of [-1, 1]) {
-      const curb = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.85, 220), sewerCurbMat);
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.85, 220, 1, 1, 28), sewerCurbMat);
       curb.position.set(side * 7.4, 0.425, -82);
       curb.receiveShadow = true;
       sewerGroup.add(curb);
-      const slimeStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 220), slimeGlowMat);
+      const slimeStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 220, 1, 28), slimeGlowMat);
       slimeStrip.rotation.x = -Math.PI / 2;
       slimeStrip.position.set(side * 5.05, 0.03, -82);
       sewerGroup.add(slimeStrip);
@@ -2529,6 +2868,7 @@
           g.add(lp); legs.push(lp);
         }
       }
+      g.add(createContactShadow(2.4, 5.2, 0.025));
       g.userData.tailPivot = tailPivot;
       g.userData.legs = legs;
       return g;
@@ -2666,6 +3006,7 @@
         const ramp = createSolidWedgeRamp(2.52, DECK_Y, 6.5);
         ramp.position.set(0, 0, HALF_L); g.add(ramp);
       }
+      g.add(createContactShadow(3.1, HALF_L * 2 + 1.4, 0.025));
       return g;
     }
 
@@ -2688,6 +3029,7 @@
           lid.rotation.x = -Math.PI / 2; lid.position.set(sx, 3.105, sz); g.add(lid);
         }
       }
+      g.add(createContactShadow(2.8, 5.1, 0.025));
       return g;
     }
 
@@ -2732,11 +3074,11 @@
     schoolGroup.visible = false;
     scene.add(schoolGroup);
 
-    const schoolFloor = new THREE.Mesh(new THREE.PlaneGeometry(13.2, 220), schoolFloorMat);
+    const schoolFloor = new THREE.Mesh(new THREE.PlaneGeometry(13.2, 220, 1, 28), schoolFloorMat);
     schoolFloor.rotation.x = -Math.PI / 2; schoolFloor.position.set(0, 0, -82); schoolFloor.receiveShadow = true;
     schoolGroup.add(schoolFloor);
 
-    const schoolCeiling = new THREE.Mesh(new THREE.PlaneGeometry(14.0, 220), schoolCeilMat);
+    const schoolCeiling = new THREE.Mesh(new THREE.PlaneGeometry(14.0, 220, 1, 28), schoolCeilMat);
     schoolCeiling.rotation.x = Math.PI / 2; schoolCeiling.position.set(0, 15.6, -82);
     schoolGroup.add(schoolCeiling);
 
@@ -2911,8 +3253,9 @@
       sewerGroup.visible = sewerActive;
       schoolGroup.visible = isSchool;
       if (sewerActive) {
+        WORLD_CURVE.value = 0.0;
         scene.fog.color.setHex(0x162d20);
-        scene.fog.density = 0.0095;
+        scene.fog.density = 0.011;
         sunLight.intensity = 0.45;
         hemiLight.color.setHex(0x86efac);
         hemiLight.groundColor.setHex(0x1a2e22);
@@ -2921,6 +3264,7 @@
         fillLight.intensity = 0.92;
         renderer.setClearColor(0x0d1f15);
       } else if (isSchool) {
+        WORLD_CURVE.value = 0.0;
         scene.fog.color.setHex(0x64748b);
         scene.fog.density = 0.0068;
         sunLight.intensity = 0.72;
@@ -2931,7 +3275,8 @@
         fillLight.intensity = 0.35;
         renderer.setClearColor(0x475569);
       } else {
-        scene.fog.color.setHex(0xdcc39b);
+        WORLD_CURVE.value = 0.0;
+        scene.fog.color.setHex(0xe8cba0);
         scene.fog.density = 0.0064;
         sunLight.intensity = 1.25;
         hemiLight.color.setHex(0xfff7e6);
@@ -3169,7 +3514,7 @@
         // Clear all obstacles ahead so player resumes on a completely clean hallway!
         for (let i = obstacles.length - 1; i >= 0; i--) {
           const oz = obstacles[i].mesh.position.z;
-          if (oz > -68 && oz < 14) { scene.remove(obstacles[i].mesh); obstacles.splice(i, 1); }
+          if (oz > -68 && oz < 14) { releaseObstacle(obstacles[i]); obstacles.splice(i, 1); }
         }
         postExitSafeTimer = 1.8;
         spawnDistAccum = 0;
@@ -3186,10 +3531,10 @@
         // Hide ALL coins, power-ups, and nearby obstacles for a spotless comedy spanking scene
         for (let i = coins.length - 1; i >= 0; i--) { releaseDon(coins[i]); }
         coins.length = 0;
-        for (let i = puItems.length - 1; i >= 0; i--) { scene.remove(puItems[i].mesh); }
+        for (let i = puItems.length - 1; i >= 0; i--) { releasePowerup(puItems[i]); }
         puItems.length = 0;
         for (let i = obstacles.length - 1; i >= 0; i--) {
-          if (Math.abs(obstacles[i].mesh.position.z) < 22) { scene.remove(obstacles[i].mesh); obstacles.splice(i, 1); }
+          if (Math.abs(obstacles[i].mesh.position.z) < 22) { releaseObstacle(obstacles[i]); obstacles.splice(i, 1); }
         }
         catGroup.visible = false; catShadow.visible = false;
         principalState = "spanking";
@@ -3336,6 +3681,54 @@
     particleInst.instanceMatrix.needsUpdate = true;
     if (particleInst.instanceColor) particleInst.instanceColor.needsUpdate = true;
 
+    // Ambient golden Mediterranean dust/pollen motes (single draw call!)
+    const MOTE_COUNT = 26;
+    const moteGeo = new THREE.PlaneGeometry(0.16, 0.16);
+    const moteMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false });
+    const moteInst = new THREE.InstancedMesh(moteGeo, moteMat, MOTE_COUNT);
+    moteInst.frustumCulled = false;
+    scene.add(moteInst);
+    const moteData = [];
+    for (let i = 0; i < MOTE_COUNT; i++) {
+      moteData.push({
+        x: (Math.random() - 0.5) * 26,
+        y: 0.8 + Math.random() * 6.5,
+        z: -5 - Math.random() * 75,
+        spd: 0.6 + Math.random() * 0.9,
+        ph: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Early lane telegraph warning strips for oncoming Actros / Rat / Running Student
+    const telegraphTex = (() => {
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 14;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (const oy of [36, 78]) {
+        ctx.beginPath();
+        ctx.moveTo(22, oy - 18);
+        ctx.lineTo(64, oy + 14);
+        ctx.lineTo(106, oy - 18);
+        ctx.stroke();
+      }
+      return new THREE.CanvasTexture(c);
+    })();
+    const telegraphMats = [0, 1, 2].map(() => new THREE.MeshBasicMaterial({
+      map: telegraphTex, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4
+    }));
+    const telegraphMeshes = [0, 1, 2].map((l) => {
+      const tm = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 3.2), telegraphMats[l]);
+      tm.rotation.x = -Math.PI / 2;
+      tm.position.set(LANE_X[l], 0.045, -18);
+      tm.visible = false;
+      scene.add(tm);
+      return tm;
+    });
+
     function spawnParticles(x, y, z, color, count, speed = 6) {
       const actualCount = (typeof currentQuality !== "undefined" && currentQuality === "ultra") ? Math.max(1, Math.ceil(count * 0.45)) : count;
       _pColor.setHex(color);
@@ -3365,6 +3758,8 @@
     let coyoteTimer = 0, jumpBufferTimer = 0, runCycle = 0;
     let speed = 23, distance = 0, score = 0, donsCollected = 0;
     let shakeTime = 0, shakeMag = 0, spawnDistAccum = 0, nextSpawnDist = 18, mudStepTimer = 0;
+    let hitstopTimer = 0;
+    let camBankRoll = 0;
     let deathTimer = 0, deathReason = "", deathStartZ = 0, deathStartY = 0, deathSafeZ = 0, deathMudSlammed = false, deathBaseY = 0.22;
     let catLane = 1, catX = 0, catTargetX = 0, catY = 0, catVelY = 0, catZ = -12, catGroundY = 0, catDuckBlend = 0, catRunCycle = 0;
     let catStumbleTimer = 0, catRespawnTimer = 0, catCaughtCount = 0, lastHudCat = -1;
@@ -3398,12 +3793,70 @@
       (c.isSewer ? donPoolSewer : donPoolNormal).push(c.mesh);
     }
 
+    // Complete Object Pools for obstacles, power-ups & manholes (zero scene.add/remove churn & zero VRAM leaks!)
+    const obstaclePools = Object.create(null);
+    const puPools = Object.create(null);
+    const manholePool = [];
+
+    function acquireObstacle(poolKey, builderFn) {
+      let pool = obstaclePools[poolKey];
+      if (!pool) { pool = []; obstaclePools[poolKey] = pool; }
+      let m = pool.pop();
+      if (!m) {
+        m = builderFn();
+        m.userData._poolKey = poolKey;
+        scene.add(m);
+      }
+      m.visible = true;
+      m.rotation.set(0, 0, 0);
+      return m;
+    }
+    function releaseObstacle(o) {
+      if (!o || !o.mesh) return;
+      o.mesh.visible = false;
+      const pk = o.mesh.userData._poolKey;
+      if (pk) {
+        (obstaclePools[pk] || (obstaclePools[pk] = [])).push(o.mesh);
+      } else {
+        scene.remove(o.mesh);
+      }
+    }
+    function acquirePowerup(type) {
+      let pool = puPools[type];
+      if (!pool) { pool = []; puPools[type] = pool; }
+      let m = pool.pop();
+      if (!m) {
+        m = createPowerupMesh(type);
+        scene.add(m);
+      }
+      m.visible = true;
+      m.rotation.set(0, 0, 0);
+      return m;
+    }
+    function releasePowerup(p) {
+      if (!p || !p.mesh) return;
+      p.mesh.visible = false;
+      (puPools[p.type] || (puPools[p.type] = [])).push(p.mesh);
+    }
+    function acquireManhole() {
+      let m = manholePool.pop();
+      if (!m) { m = createManholeMesh(); scene.add(m); }
+      m.visible = true;
+      return m;
+    }
+    function releaseManhole(mh) {
+      if (!mh || !mh.mesh) return;
+      mh.mesh.visible = false;
+      manholePool.push(mh.mesh);
+    }
+
     function clearEntities() {
-      for (const o of obstacles) scene.remove(o.mesh);
+      for (const o of obstacles) releaseObstacle(o);
       for (const c of coins) releaseDon(c);
-      for (const p of puItems) scene.remove(p.mesh);
-      for (const mh of manholes) scene.remove(mh.mesh);
+      for (const p of puItems) releasePowerup(p);
+      for (const mh of manholes) releaseManhole(mh);
       obstacles.length = 0; coins.length = 0; puItems.length = 0; manholes.length = 0;
+      for (let l = 0; l < 3; l++) { telegraphMeshes[l].visible = false; telegraphMats[l].opacity = 0; }
       geyserGroup.visible = false;
     }
 
@@ -3503,9 +3956,8 @@
           const clearLanes = [0, 1, 2].filter(l => isLaneClearForStatic(l, baseZ, 22));
           if (clearLanes.length > 0) {
             const mLane = clearLanes[Math.floor(Math.random() * clearLanes.length)];
-            const mh = createManholeMesh();
+            const mh = acquireManhole();
             mh.position.set(LANE_X[mLane], 0, baseZ);
-            scene.add(mh);
             manholes.push({ mesh: mh, lane: mLane });
             manholesSpawned++;
             addDonLine((mLane + 1) % 3, baseZ + 2, 4, 1.15, 2.6);
@@ -3520,8 +3972,9 @@
           const truckLane = clearLanes[Math.floor(Math.random() * clearLanes.length)];
           const safeLane = (truckLane + 1 + Math.floor(Math.random() * 2)) % 3;
           const isSchoolMode = (gameMode === "cat" && !inSewer);
-          const m = inSewer ? createGiantRat() : (isSchoolMode ? createRollingCart() : createActrosTruck());
-          m.position.set(LANE_X[truckLane], 0, baseZ - 14); scene.add(m);
+          const pk = inSewer ? "sewer_rat" : (isSchoolMode ? "school_runner" : "surface_actros");
+          const m = acquireObstacle(pk, inSewer ? createGiantRat : (isSchoolMode ? createRollingCart : createActrosTruck));
+          m.position.set(LANE_X[truckLane], 0, baseZ - 14);
           obstacles.push({ type: "actros", isRat: inSewer, isCart: isSchoolMode, mesh: m, lane: truckLane, halfW: inSewer ? 1.18 : (isSchoolMode ? 1.08 : 1.25), halfL: inSewer ? 2.85 : (isSchoolMode ? 2.2 : 5.5), height: inSewer ? 2.35 : (isSchoolMode ? 2.8 : 3.6), topY: inSewer ? 2.35 : (isSchoolMode ? 2.8 : 3.6), speed: speed * (inSewer ? 0.62 : 0.68) + 10, honked: false, hasRamp: false });
           addDonLine(safeLane, baseZ + 2, 5, 1.15, 2.7);
           return;
@@ -3532,16 +3985,21 @@
         if (clearLanes.length === 0) return;
         const trLane = clearLanes[Math.floor(Math.random() * clearLanes.length)];
         const withRamp = Math.random() > 0.15;
-        const m = inSewer ? createSewerBarge(withRamp) : (gameMode === "cat" ? createSchoolTableRow(withRamp) : createTrailer(withRamp));
-        m.position.set(LANE_X[trLane], 0, baseZ); scene.add(m);
+        const trKey = (inSewer ? "sewer_barge_" : (gameMode === "cat" ? "school_table_" : "surface_trailer_")) + (withRamp ? "r" : "n");
+        const m = acquireObstacle(trKey, () => inSewer ? createSewerBarge(withRamp) : (gameMode === "cat" ? createSchoolTableRow(withRamp) : createTrailer(withRamp)));
+        m.position.set(LANE_X[trLane], 0, baseZ);
         obstacles.push({ type: "trailer", mesh: m, lane: trLane, halfW: 1.28, halfL: 5.75, height: 3.28, topY: 3.28, speed: 0, hasRamp: withRamp, rampStartZ: 12.25, rampEndZ: 5.75 });
         addDonLine(trLane, baseZ + 4.5, 5, 4.35, 2.3);
       } else if (pattern < 0.74) {
         const clearLanes = [0, 1, 2].filter(l => isLaneClearForStatic(l, baseZ, 22));
         if (clearLanes.length === 0) return;
         const tLane = clearLanes[Math.floor(Math.random() * clearLanes.length)];
-        const t = inSewer ? createSewerBarrelBlock() : (gameMode === "cat" ? createSchoolLockerBank() : (Math.random() < 0.42 ? createPickupTruck() : createTractor()));
-        t.position.set(LANE_X[tLane], 0, baseZ); scene.add(t);
+        let tKey = "surface_tractor", tFn = createTractor;
+        if (inSewer) { tKey = "sewer_barrel"; tFn = createSewerBarrelBlock; }
+        else if (gameMode === "cat") { tKey = "school_locker_bank"; tFn = createSchoolLockerBank; }
+        else if (Math.random() < 0.42) { tKey = "surface_pickup"; tFn = createPickupTruck; }
+        const t = acquireObstacle(tKey, tFn);
+        t.position.set(LANE_X[tLane], 0, baseZ);
         obstacles.push({ type: "tractor", mesh: t, lane: tLane, halfW: 1.12, halfL: 2.3, height: 3.12, topY: 3.15, speed: 0, hasRamp: false });
         addDonLine(tLane, baseZ + 4.5, 5, 2.0, 2.2, true);
         addDonLine((tLane + 1) % 3, baseZ + 2, 4, 1.15, 2.6);
@@ -3550,24 +4008,30 @@
         if (clearLanes.length === 0) return;
         const l1 = clearLanes.splice(Math.floor(Math.random() * clearLanes.length), 1)[0];
         let sleepingHit = false;
-        let b1;
+        let b1Key = "surface_low_hay", b1Fn = createLowBarrier;
         if (inSewer) {
-          b1 = Math.random() < 0.5 ? createToxicSpillBarrier() : createSewerLowBarrier();
+          if (Math.random() < 0.5) { b1Key = "sewer_low_toxic"; b1Fn = createToxicSpillBarrier; }
+          else { b1Key = "sewer_low_pipe"; b1Fn = createSewerLowBarrier; }
         } else if (gameMode === "cat") {
           const r = Math.random();
-          if (r < 0.08) { b1 = createSleepingStudent(); sleepingHit = true; }
-          else if (r < 0.58) b1 = createFallenLocker();
-          else b1 = createSchoolDeskObstacle();
+          if (r < 0.08) { b1Key = "school_low_student"; b1Fn = createSleepingStudent; sleepingHit = true; }
+          else if (r < 0.58) { b1Key = "school_low_locker"; b1Fn = createFallenLocker; }
+          else { b1Key = "school_low_desk"; b1Fn = createSchoolDeskObstacle; }
         } else {
-          b1 = Math.random() < 0.34 ? createWoodLogBarrier() : (Math.random() < 0.5 ? createLemonCart() : createLowBarrier());
+          const rv = Math.random();
+          if (rv < 0.34) { b1Key = "surface_low_log"; b1Fn = createWoodLogBarrier; }
+          else if (rv < 0.67) { b1Key = "surface_low_lemon"; b1Fn = createLemonCart; }
+          else { b1Key = "surface_low_hay"; b1Fn = createLowBarrier; }
         }
-        b1.position.set(LANE_X[l1], 0, baseZ); scene.add(b1);
+        const b1 = acquireObstacle(b1Key, b1Fn);
+        b1.position.set(LANE_X[l1], 0, baseZ);
         obstacles.push({ type: "low", isStudent: sleepingHit, mesh: b1, lane: l1, halfW: 1.25, halfL: 0.65, height: 1.0, topY: 1.0, speed: 0, hasRamp: false });
         addDonLine(l1, baseZ + 4, 5, 1.2, 2.0, true);
         if (clearLanes.length > 0) {
           const l2 = clearLanes[Math.floor(Math.random() * clearLanes.length)];
-          const b2 = inSewer ? createSewerHighBarrier() : (gameMode === "cat" ? createSchoolHighBanner() : createHighBarrier());
-          b2.position.set(LANE_X[l2], 0, baseZ); scene.add(b2);
+          const b2Key = inSewer ? "sewer_high" : (gameMode === "cat" ? "school_high" : "surface_high");
+          const b2 = acquireObstacle(b2Key, inSewer ? createSewerHighBarrier : (gameMode === "cat" ? createSchoolHighBanner : createHighBarrier));
+          b2.position.set(LANE_X[l2], 0, baseZ);
           obstacles.push({ type: "high", mesh: b2, lane: l2, halfW: 1.3, halfL: 0.45, height: 3.1, clearanceY: 1.65, speed: 0, hasRamp: false });
           addDonLine(l2, baseZ + 3, 3, 0.72, 2.5);
         }
@@ -3575,7 +4039,7 @@
         const pLane = Math.floor(Math.random() * 3);
         const types = ["magnet", "sneakers", "double"];
         const pt = types[Math.floor(Math.random() * types.length)];
-        const pm = createPowerupMesh(pt); pm.position.set(LANE_X[pLane], 1.4, baseZ); scene.add(pm);
+        const pm = acquirePowerup(pt); pm.position.set(LANE_X[pLane], 1.4, baseZ);
         puItems.push({ mesh: pm, type: pt });
         addDonLine((pLane + 1) % 3, baseZ + 4, 5, 1.15, 2.5);
       }
@@ -3612,6 +4076,9 @@
         return;
       }
       lane = next; targetX = LANE_X[lane]; sfx.playLane();
+      if (playerY <= groundY + 0.12) {
+        spawnParticles(playerX - dir * 0.35, groundY + 0.12, 0.25, inSewer ? 0x4ade80 : 0xa17c52, 4, 4.5);
+      }
     }
     function doJump() { if (gameState === "PLAYING") jumpBufferTimer = 0.15; }
     function doSlide() {
@@ -3716,31 +4183,30 @@
       const dpr = window.devicePixelRatio || 1;
       if (btn) btn.classList.toggle("text-cyan-300", q === "ultra");
       if (q === "ultra") {
-        renderer.setPixelRatio(0.6);
-        renderer.shadowMap.enabled = false;
-        sunLight.castShadow = false;
-        renderer.toneMapping = THREE.NoToneMapping;
-      } else if (q === "fast") {
         renderer.setPixelRatio(Math.min(dpr, 0.85));
         renderer.shadowMap.enabled = false;
         sunLight.castShadow = false;
         renderer.toneMapping = THREE.NoToneMapping;
+      } else if (q === "fast") {
+        renderer.setPixelRatio(Math.min(dpr, 1.25));
+        renderer.shadowMap.enabled = false;
+        sunLight.castShadow = false;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
       } else if (q === "balanced") {
-        renderer.setPixelRatio(Math.min(dpr, 1.0));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.BasicShadowMap;
-        sunLight.castShadow = true;
+        renderer.setPixelRatio(Math.min(dpr, 1.5));
+        renderer.shadowMap.enabled = false;
+        sunLight.castShadow = false;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
       } else {
-        renderer.setPixelRatio(Math.min(dpr, 1.25));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFShadowMap;
-        sunLight.castShadow = true;
+        renderer.setPixelRatio(Math.min(dpr, 2.0));
+        renderer.shadowMap.enabled = false;
+        sunLight.castShadow = false;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
       }
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.domElement.style.width = "100%";
       renderer.domElement.style.height = "100%";
+      devLog("QUALITY", q + " | DPR=" + renderer.getPixelRatio().toFixed(2));
       try { localStorage.setItem("copurlu_run_quality_v1", q); } catch (_) {}
     }
     applyQuality(currentQuality);
@@ -3833,6 +4299,8 @@
       document.getElementById("gameover-screen").classList.add("overlay-hidden");
       document.getElementById("hud").classList.remove("hidden");
       document.getElementById("hud").classList.add("flex");
+      camBankRoll = 0;
+      devLog("STATE", "PLAYING | mode=" + gameMode + " | skin=" + selectedSkin + " | quality=" + currentQuality);
       gameState = "PLAYING"; updateHUD();
     }
 
@@ -3845,7 +4313,8 @@
     }
 
     function goMenu() {
-      clearEntities(); gameState = "TITLE";
+      devLog("STATE", "TITLE (Ana Menü)");
+      clearEntities(); camBankRoll = 0; gameState = "TITLE";
       inSewer = false; sewerTransition = ""; postExitSafeTimer = 0; applyBiome(false);
       koStarsGroup.visible = false;
       erdalState = "idle"; erdalGroup.visible = false;
@@ -3870,7 +4339,9 @@
       if (gameState !== "PLAYING") return;
       // Play crash sound FIRST — ZERO delay!
       sfx.playCrash();
+      devLog("CRASH", reason + " | dist=" + Math.floor(distance) + "m | score=" + Math.floor(score) + " | biome=" + (inSewer ? "sewer" : gameMode));
       gameState = "DYING";
+      hitstopTimer = 0.055;
       deathTimer = 0;
       deathReason = reason;
       deathMudSlammed = false;
@@ -3915,6 +4386,16 @@
     const hudDistEl = document.getElementById("hud-dist");
     const hudMultEl = document.getElementById("hud-mult");
     const puHudEl = document.getElementById("powerup-hud");
+    const puRowRefs = {
+      magnet: document.getElementById("pu-row-magnet"),
+      sneakers: document.getElementById("pu-row-sneakers"),
+      double: document.getElementById("pu-row-double")
+    };
+    const puBarRefs = {
+      magnet: document.getElementById("pu-bar-magnet"),
+      sneakers: document.getElementById("pu-bar-sneakers"),
+      double: document.getElementById("pu-bar-double")
+    };
     const hudCatDistEl = document.getElementById("hud-cat-dist");
 
     function updateHUD(now = 0) {
@@ -3933,18 +4414,16 @@
         }
       }
 
-      if (now - lastPuUpdate > 110) {
+      if (now - lastPuUpdate > 80) {
         lastPuUpdate = now;
-        const hasAny = powerups.magnet > 0 || powerups.sneakers > 0 || powerups.double > 0;
-        if (!hasAny) {
-          if (puHudEl.innerHTML !== "") puHudEl.innerHTML = "";
-          return;
+        for (const k of ["magnet", "sneakers", "double"]) {
+          const row = puRowRefs[k];
+          const bar = puBarRefs[k];
+          if (!row || !bar) continue;
+          const active = powerups[k] > 0;
+          row.classList.toggle("hidden", !active);
+          if (active) bar.style.width = Math.max(0, Math.min(100, Math.round((powerups[k] / 10) * 100))) + "%";
         }
-        let html = "";
-        if (powerups.magnet > 0) html += `<div class="glass-panel flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 w-40 shadow-lg border border-red-400/25" title="Mıknatıs"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-red-500/35 to-rose-700/35 shadow-inner"><svg class="w-5 h-5" viewBox="0 0 32 32" fill="none"><path d="M7 10v7a9 9 0 0 0 18 0v-7h-5v7a4 4 0 0 1-8 0v-7H7z" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/><rect x="6.5" y="5" width="6" height="5.5" rx="1.2" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/><rect x="19.5" y="5" width="6" height="5.5" rx="1.2" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/><path d="M9.5 13v4a6.5 6.5 0 0 0 2.2 4.9" stroke="#fca5a5" stroke-width="1.6" stroke-linecap="round"/></svg></span><div class="h-2 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-gradient-to-r from-red-500 to-rose-400 rounded-full" style="width:${Math.round((powerups.magnet / 10) * 100)}%"></div></div></div>`;
-        if (powerups.sneakers > 0) html += `<div class="glass-panel flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 w-40 shadow-lg border border-emerald-400/25" title="Süper Bot"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/35 to-teal-700/35 shadow-inner"><svg class="w-5 h-5" viewBox="0 0 32 32" fill="none"><path d="M4 21.5c0-1.1.7-2 1.8-2.2l1.6-7.6c.3-1.4 1.8-2.1 3.1-1.5 1.8.8 3.6 2.1 5.6 3.2 2.4 1.3 5.2 1.8 7.5 2.5 2.1.6 3.6 2.3 3.9 4.4l.1 1.2H4z" fill="#10b981" stroke="#065f46" stroke-width="1.2" stroke-linejoin="round"/><path d="M13 13l1.7-2M15.8 14.6l1.7-2M18.6 15.9l1.3-1.9" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round"/><path d="M3.5 21.5h25v2.2a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8v-2.2z" fill="#f8fafc" stroke="#475569" stroke-width="1.1"/><path d="M6.5 18.2l5 1.2" stroke="#6ee7b7" stroke-width="1.5" stroke-linecap="round"/></svg></span><div class="h-2 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full" style="width:${Math.round((powerups.sneakers / 10) * 100)}%"></div></div></div>`;
-        if (powerups.double > 0) html += `<div class="glass-panel flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 w-40 shadow-lg border border-amber-400/30" title="2X Skor"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400/40 to-orange-600/40 shadow-inner"><svg class="w-5 h-5" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="12.5" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><text x="16" y="20.5" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-weight="900" font-size="13">2X</text></svg></span><div class="h-2 flex-1 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-400 to-yellow-300 rounded-full" style="width:${Math.round((powerups.double / 10) * 100)}%"></div></div></div>`;
-        puHudEl.innerHTML = html;
       }
     }
 
@@ -3967,9 +4446,50 @@
       if (fpsTimer >= 0.4 && fpsEl) {
         const fps = Math.round(fpsFrames / fpsTimer);
         fpsEl.textContent = fps + " FPS";
-        fpsEl.className = "pointer-events-none mt-1 rounded px-1.5 py-0.5 bg-slate-950/60 text-[9px] font-bold tracking-tight tabular-nums leading-none " +
-          (fps >= 45 ? "text-emerald-300/90" : (fps >= 25 ? "text-amber-300/90" : "text-rose-400/90"));
+        devTelemetry.fpsNow = fps;
+        if (fps > 0) {
+          if (fps < devTelemetry.fpsMin) devTelemetry.fpsMin = fps;
+          if (fps > devTelemetry.fpsMax) devTelemetry.fpsMax = fps;
+          devTelemetry.fpsSum += fps;
+          devTelemetry.fpsSamples++;
+          if (fps < 40 && gameState === "PLAYING") {
+            devTelemetry.fpsDrops++;
+            if (now - devTelemetry.lastDropLogMs > 2200) {
+              devTelemetry.lastDropLogMs = now;
+              devLog("FPS_DROP", fps + " FPS | state=" + gameState + " | biome=" + (inSewer ? "sewer" : gameMode) + " | obs=" + obstacles.length + " | dc=" + (renderer.info ? renderer.info.render.calls : "?"));
+            }
+          }
+        }
+        if (renderer.info && renderer.info.render) {
+          devTelemetry.drawCalls = renderer.info.render.calls;
+          devTelemetry.triangles = renderer.info.render.triangles;
+          devTelemetry.geometries = renderer.info.memory ? renderer.info.memory.geometries : 0;
+          devTelemetry.textures = renderer.info.memory ? renderer.info.memory.textures : 0;
+          fpsEl.title = devTelemetry.drawCalls + " draw call | " + devTelemetry.triangles + " tri";
+        }
+        fpsEl.className = "pointer-events-none mt-1 rounded px-1.5 py-0.5 bg-stone-950/70 text-[9px] font-bold tracking-tight tabular-nums leading-none " +
+          (fps >= 50 ? "text-emerald-300" : (fps >= 30 ? "text-amber-300" : "text-rose-400"));
+        if (!devModalEl.classList.contains("overlay-hidden")) refreshDevModal();
         fpsFrames = 0; fpsTimer = 0;
+      }
+
+      // Animate ambient dust/pollen motes (single InstancedMesh update)
+      if (gameState === "PLAYING" || gameState === "TITLE") {
+        const moteSpeed = gameState === "PLAYING" ? speed * 0.45 : 2.2;
+        moteInst.visible = !inSewer;
+        if (!inSewer) {
+          for (let i = 0; i < MOTE_COUNT; i++) {
+            const md = moteData[i];
+            md.z += moteSpeed * dt;
+            if (md.z > 6) { md.z = -78 - Math.random() * 14; md.x = (Math.random() - 0.5) * 26; }
+            _pDummy.position.set(md.x + Math.sin(now * 0.0012 + md.ph) * 0.65, md.y + Math.cos(now * 0.0015 + md.ph) * 0.3, md.z);
+            _pDummy.rotation.set(0, 0, now * 0.001 + md.ph);
+            _pDummy.scale.setScalar(0.85 + Math.sin(now * 0.002 + md.ph) * 0.25);
+            _pDummy.updateMatrix();
+            moteInst.setMatrixAt(i, _pDummy.matrix);
+          }
+          moteInst.instanceMatrix.needsUpdate = true;
+        }
       }
 
       for (const c of clouds) { c.position.x += dt * 0.7; if (c.position.x > 88) c.position.x = -88; }
@@ -3994,6 +4514,7 @@
       if (pDirty) particleInst.instanceMatrix.needsUpdate = true;
 
       if (gameState === "TITLE") {
+        WORLD_CURVE.value = 0.0;
         titleOrbit += dt * 0.42;
         camera.position.set(Math.sin(titleOrbit) * 2.2, 2.35, -6.2 + Math.cos(titleOrbit) * 0.5);
         camera.lookAt(0, 1.35, 0);
@@ -4017,11 +4538,22 @@
         } else {
           catGroup.visible = false;
         }
-        player.position.set(0, 0, 0); shadowBlob.position.set(0, 0.04, 0);
+        camBankRoll = 0;
+        player.position.set(0, 0, 0); shadowBlob.position.set(0, 0.035, 0);
         renderer.render(scene, camera); return;
       }
 
       if (gameState === "DYING") {
+        if (hitstopTimer > 0) {
+          hitstopTimer -= dt;
+          if (shakeTime > 0) {
+            shakeTime -= dt;
+            camera.position.x += (Math.random() - 0.5) * shakeMag * 0.6;
+            camera.position.y += (Math.random() - 0.5) * shakeMag * 0.6;
+          }
+          renderer.render(scene, camera);
+          return;
+        }
         deathTimer += dt;
         const baseScale = selectedSkin === "kid" ? 0.88 : selectedSkin === "superman" ? 1.03 : 1.0;
         playerBody.scale.setScalar(baseScale);
@@ -4266,6 +4798,7 @@
 
       if (gameState === "PAUSED") { renderer.render(scene, camera); return; }
 
+      WORLD_CURVE.value = inSewer ? 0.00042 : (gameMode === "cat" ? 0.00028 : 0.00048);
       speed = Math.min(42, 23 + distance * 0.015);
       const dz = speed * dt;
       distance += dz * 0.65;
@@ -4410,9 +4943,9 @@
       for (let i = manholes.length - 1; i >= 0; i--) {
         const mh = manholes[i];
         mh.mesh.position.z += dz;
-        if (mh.mesh.position.z > 16) { scene.remove(mh.mesh); manholes.splice(i, 1); continue; }
+        if (mh.mesh.position.z > 16) { releaseManhole(mh); manholes.splice(i, 1); continue; }
         if (!inSewer && Math.abs(playerX - mh.mesh.position.x) < 1.15 && Math.abs(mh.mesh.position.z) < 1.25 && playerY < 1.1) {
-          scene.remove(mh.mesh); manholes.splice(i, 1);
+          releaseManhole(mh); manholes.splice(i, 1);
           sewerTransition = "enter"; sewerTransTimer = 0;
           isSliding = false; slideTimer = 0;
           sfx.playSplash();
@@ -4466,7 +4999,7 @@
             if (o.isRat) sfx.playRat(); else if (!o.isCart) sfx.playHorn();
           }
         }
-        if (o.mesh.position.z > 28) { scene.remove(o.mesh); obstacles.splice(i, 1); }
+        if (o.mesh.position.z > 28) { releaseObstacle(o); obstacles.splice(i, 1); }
       }
 
       let targetGround = 0, ridingRamp = false;
@@ -4563,7 +5096,7 @@
       const capeLift = Math.min(0.95, 0.48 + (speed - 23) * 0.022 + (playerY > groundY + 0.2 ? 0.26 : 0) + slideBlend * 0.22);
       animateCapeCloth(now * 0.001, 0.22 + Math.min(0.18, (speed - 23) * 0.01), capeLift);
 
-      shadowBlob.position.set(playerX, groundY + 0.04, 0);
+      shadowBlob.position.set(playerX, groundY + 0.025, 0);
       shadowBlob.scale.setScalar(Math.max(0.45, 1 - (playerY - groundY) * 0.12));
 
       // Smooth Obstacle-Dodging Cat Chase Mode (ZERO teleporting + periodic miyav.mp3!)
@@ -4754,9 +5287,9 @@
       for (let i = puItems.length - 1; i >= 0; i--) {
         const p = puItems[i];
         p.mesh.position.z += dz; p.mesh.rotation.y += dt * 2.8; p.mesh.rotation.x += dt * 1.4;
-        if (p.mesh.position.z > 14) { scene.remove(p.mesh); puItems.splice(i, 1); continue; }
+        if (p.mesh.position.z > 14) { releasePowerup(p); puItems.splice(i, 1); continue; }
         if (Math.hypot(p.mesh.position.x - playerX, p.mesh.position.y - (playerY + 1.2), p.mesh.position.z) < 1.75) {
-          powerups[p.type] = 10; scene.remove(p.mesh); puItems.splice(i, 1);
+          powerups[p.type] = 10; releasePowerup(p); puItems.splice(i, 1);
           if (erdalState === "chasing" && p.type === "sneakers") erdalZ = Math.min(6.0, erdalZ + 1.5);
           if (now - lastPuPickupTime > 220) {
             lastPuPickupTime = now;
@@ -4768,8 +5301,27 @@
 
       // Roomy elevated Subway Surfers camera — strictly clamped inside sewer vault AND school hallway ceiling!
       const isIndoor = inSewer || gameMode === "cat";
+      // Update early oncoming lane telegraph warning chevrons
+      for (let l = 0; l < 3; l++) {
+        let warn = 0;
+        for (let i = 0; i < obstacles.length; i++) {
+          const o = obstacles[i];
+          if (o.type === "actros" && o.lane === l && o.mesh.position.z < -6 && o.mesh.position.z > -115) {
+            warn = Math.max(warn, 0.38 + 0.32 * Math.sin(now * 0.018));
+          }
+        }
+        telegraphMeshes[l].visible = warn > 0.02;
+        if (telegraphMeshes[l].visible) {
+          telegraphMats[l].opacity = warn;
+          telegraphMeshes[l].position.z = -15 - (Math.sin(now * 0.008) * 1.4);
+        }
+      }
+
       const targetCamX = isIndoor ? Math.max(-2.1, Math.min(2.1, playerX * 0.32)) : playerX * 0.44;
       camera.position.x += (targetCamX - camera.position.x) * Math.min(1, dt * 12);
+      // Safe camera bank roll computed here, applied via rotateZ() AFTER lookAt()
+      const targetRoll = Math.max(-0.035, Math.min(0.035, (targetX - playerX) * -0.012));
+      camBankRoll += (targetRoll - camBankRoll) * Math.min(1, dt * 10);
       // Bald principal rare hallway rush (Kedi Kovalama mode only!)
       if (gameMode === "cat") {
         if (!principalClearedThisRun && principalState === "idle" && erdalState === "idle" && distance >= principalSpawnDist && (distance - lastBossEndDist) >= 550 && playerY <= 0.2 && groundY <= 0.1) {
@@ -4872,10 +5424,10 @@
             deathReason = "Zorba Erdal seni yakaladı!";
             for (let i = coins.length - 1; i >= 0; i--) { releaseDon(coins[i]); }
             coins.length = 0;
-            for (let i = puItems.length - 1; i >= 0; i--) { scene.remove(puItems[i].mesh); }
+            for (let i = puItems.length - 1; i >= 0; i--) { releasePowerup(puItems[i]); }
             puItems.length = 0;
             for (let i = obstacles.length - 1; i >= 0; i--) {
-              if (Math.abs(obstacles[i].mesh.position.z) < 22) { scene.remove(obstacles[i].mesh); obstacles.splice(i, 1); }
+              if (Math.abs(obstacles[i].mesh.position.z) < 22) { releaseObstacle(obstacles[i]); obstacles.splice(i, 1); }
             }
             catGroup.visible = false; catShadow.visible = false;
             playerX = 0; playerY = 0; velY = 0;
@@ -4906,6 +5458,7 @@
       const targetCamZ = erdalZoom ? 14.2 : 11.4;
       camera.position.z += (targetCamZ - camera.position.z) * Math.min(1, dt * 6);
       camera.lookAt(playerX * 0.35, Math.min(isIndoor ? 7.8 : 99, playerY + 1.5), -19);
+      camera.rotateZ(camBankRoll);
 
       const targetFov = 56 + (speed - 23) * 0.38;
       if (Math.abs(camera.fov - targetFov) > 0.1) { camera.fov += (targetFov - camera.fov) * dt * 3; camera.updateProjectionMatrix(); }
@@ -4917,10 +5470,128 @@
     function onResize() {
       const w = window.innerWidth, h = window.innerHeight;
       camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+      renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
     }
     window.addEventListener("resize", onResize);
     window.addEventListener("pointerdown", () => sfx.unlock(), { once: true, passive: true });
-    window.addEventListener("load", () => { onResize(); if (window.lucide) window.lucide.createIcons(); requestAnimationFrame(animate); });
+    // Pre-warm core obstacle pools & compile shaders ONCE on startup -> eliminates mid-run spawn FPS drops!
+    function prewarmPools() {
+      const warmList = [
+        ["surface_actros", createActrosTruck],
+        ["surface_trailer_r", () => createTrailer(true)],
+        ["surface_tractor", createTractor],
+        ["surface_pickup", createPickupTruck],
+        ["surface_low_hay", createLowBarrier],
+        ["surface_high", createHighBarrier]
+      ];
+      for (const [key, fn] of warmList) {
+        const m = acquireObstacle(key, fn);
+        m.visible = false;
+        (obstaclePools[key] || (obstaclePools[key] = [])).push(m);
+      }
+      for (const pt of ["magnet", "sneakers", "double"]) {
+        const pm = acquirePowerup(pt);
+        pm.visible = false;
+        (puPools[pt] || (puPools[pt] = [])).push(pm);
+      }
+      try { renderer.compile(scene, camera); } catch (e) {}
+      devLog("POOL", "Ön ısıtma tamamlandı (ilk spawn drop engellendi)");
+    }
+
+    // Wire up BETA triple-tap logo developer diagnostics modal
+    const devModalEl = document.getElementById("dev-modal");
+    const devLogOutputEl = document.getElementById("dev-log-output");
+    const devFpsNowEl = document.getElementById("dev-fps-now");
+    const devFpsRangeEl = document.getElementById("dev-fps-range");
+    const devFpsDropsEl = document.getElementById("dev-fps-drops");
+    const devDrawCallsEl = document.getElementById("dev-draw-calls");
+
+    function buildDevReportText() {
+      const avg = devTelemetry.fpsSamples > 0 ? Math.round(devTelemetry.fpsSum / devTelemetry.fpsSamples) : 0;
+      const minF = devTelemetry.fpsMin === 999 ? 0 : devTelemetry.fpsMin;
+      const header = [
+        "=== ÇOPURLU RUN GELİŞTİRİCİ RAPORU ===",
+        "Sürüm: " + GAME_VERSION_TEXT + " (BETA=" + GAME_CFG.BETA + ")",
+        "Durum: " + gameState + " | Mod: " + gameMode + " | Biyom: " + (inSewer ? "sewer" : (gameMode === "cat" ? "school" : "copurlu")),
+        "Skor: " + Math.floor(score) + " | Mesafe: " + Math.floor(distance) + "m | Don: " + donsCollected,
+        "Kalite: " + currentQuality + " | DPR: " + renderer.getPixelRatio().toFixed(2) + " | Ekran: " + window.innerWidth + "x" + window.innerHeight,
+        "FPS -> Anlık: " + devTelemetry.fpsNow + " | Min: " + minF + " | Ort: " + avg + " | Max: " + devTelemetry.fpsMax + " | Drop(<40): " + devTelemetry.fpsDrops,
+        "Render -> DrawCall: " + devTelemetry.drawCalls + " | Üçgen: " + devTelemetry.triangles + " | Geometri: " + devTelemetry.geometries + " | Doku: " + devTelemetry.textures,
+        "Aktif -> Engel: " + obstacles.length + " | Don: " + coins.length + " | PowerUp: " + puItems.length,
+        "=== KAYITLAR (" + devLogs.length + ") ==="
+      ].join("\n");
+      return header + "\n" + devLogs.join("\n");
+    }
+
+    function refreshDevModal() {
+      const avg = devTelemetry.fpsSamples > 0 ? Math.round(devTelemetry.fpsSum / devTelemetry.fpsSamples) : "--";
+      const minF = devTelemetry.fpsMin === 999 ? "--" : devTelemetry.fpsMin;
+      if (devFpsNowEl) devFpsNowEl.textContent = devTelemetry.fpsNow || "--";
+      if (devFpsRangeEl) devFpsRangeEl.textContent = minF + " / " + avg;
+      if (devFpsDropsEl) devFpsDropsEl.textContent = devTelemetry.fpsDrops;
+      if (devDrawCallsEl) devDrawCallsEl.textContent = devTelemetry.drawCalls || "--";
+      if (devLogOutputEl) devLogOutputEl.textContent = buildDevReportText();
+    }
+
+    function openDevModal() {
+      if (!GAME_CFG.BETA) return;
+      devLog("DEV", "Geliştirici menüsü açıldı");
+      refreshDevModal();
+      devModalEl.classList.remove("overlay-hidden");
+    }
+
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+    const logoTapTarget = document.getElementById("logo-tap-target");
+    if (logoTapTarget) {
+      logoTapTarget.addEventListener("click", (e) => {
+        if (!GAME_CFG.BETA) return;
+        e.stopPropagation();
+        logoTapCount++;
+        clearTimeout(logoTapTimer);
+        if (logoTapCount >= 3) {
+          logoTapCount = 0;
+          openDevModal();
+        } else {
+          logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1200);
+        }
+      });
+    }
+
+    document.getElementById("btn-dev-close").addEventListener("click", () => {
+      devModalEl.classList.add("overlay-hidden");
+    });
+    document.getElementById("btn-dev-clear").addEventListener("click", () => {
+      devLogs.length = 0;
+      devTelemetry.fpsDrops = 0;
+      devTelemetry.fpsMin = 999;
+      devTelemetry.fpsMax = 0;
+      devTelemetry.fpsSum = 0;
+      devTelemetry.fpsSamples = 0;
+      devLog("DEV", "Kayıtlar temizlendi");
+      refreshDevModal();
+    });
+    document.getElementById("btn-dev-copy").addEventListener("click", () => {
+      const txt = buildDevReportText();
+      const copyDone = () => showToast("Rapor kopyalandı!", "text-emerald-300");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(copyDone).catch(() => {
+          const ta = document.createElement("textarea");
+          ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); copyDone(); } catch (_) { showToast("Kopyalanamadı", "text-rose-300"); }
+          document.body.removeChild(ta);
+        });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); copyDone(); } catch (_) { showToast("Kopyalanamadı", "text-rose-300"); }
+        document.body.removeChild(ta);
+      }
+    });
+
+    window.addEventListener("load", () => { onResize(); prewarmPools(); if (window.lucide) window.lucide.createIcons(); requestAnimationFrame(animate); });
   })();
   </script>
 </body>
