@@ -6,12 +6,16 @@
   <script>
     // ============================================================
     //  SÜRÜM AYARI (En üstten kolayca değiştir!)
-    //  BETA: true  -> "4.4 Beta" yazar + logoya 3 tık geliştirici menüsü açılır
-    //  BETA: false -> "4.4" yazar + geliştirici menüsü kapalı olur
+    //  BETA: true  -> "4.5 Beta" yazar + logoya 7 tık geliştirici menüsü açılır
+    //  BETA: false -> "4.5" yazar + geliştirici menüsü kapalı olur
     // ============================================================
     window.GAME_CONFIG = {
-      VERSION: "4.4",
-      BETA: true
+      VERSION: "4.5",
+      BETA: true,
+      // Google E-Tablolar Apps Script Web App URL (boşsa otomatik log gönderimi kapalıdır)
+      LOG_URL: "https://script.google.com/macros/s/AKfycbxNoIN8T5T0GvfwV5gKHnHtRCNHYvpY1ug9af7mGLBXpdT2ODPs2jXPRDPNUg--2wf6bg/exec",
+      // true: sadece BETA=true iken gönder | false: normal sürümde de gönder
+      LOG_ONLY_BETA: false
     };
   </script>
   <title>Çopurlu Run — Yiğit 3D</title>
@@ -209,7 +213,7 @@
           </h1>
           <span id="version-badge"
             class="pointer-events-none absolute -top-1 right-0 translate-x-1 rounded-md bg-[#231f1b] border border-[#f59e0b]/80 px-1.5 py-0.5 text-[9px] font-black tracking-wide text-amber-300 leading-none shadow-[0_2px_0_#120f0d] whitespace-nowrap">
-            4.4 Beta
+            4.5 Beta
           </span>
         </div>
         <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
@@ -273,7 +277,7 @@
             </span>
             <span class="flex flex-col leading-tight min-w-0">
               <span class="text-xs font-black truncate">Damat Yiğit</span>
-              <span id="req-dama" class="text-[10px] font-bold text-amber-300">1.000 Skor</span>
+              <span id="req-dama" class="text-[10px] font-bold text-amber-300">10.000 Skor</span>
             </span>
           </button>
           <button id="skin-superman" data-skin="superman"
@@ -283,7 +287,7 @@
             </span>
             <span class="flex flex-col leading-tight min-w-0">
               <span class="text-xs font-black truncate">Superman</span>
-              <span id="req-superman" class="text-[10px] font-bold text-amber-300">2.500 Skor</span>
+              <span id="req-superman" class="text-[10px] font-bold text-amber-300">25.000 Skor</span>
             </span>
           </button>
         </div>
@@ -444,8 +448,12 @@
             class="arcade-btn flex-1 rounded-xl py-2.5 text-sm font-black uppercase tracking-wide">
             Raporu Kopyala
           </button>
+          <button id="btn-dev-test-log" type="button"
+            class="icon-btn rounded-xl px-3 py-2.5 text-xs font-extrabold text-emerald-300">
+            Test Gönder
+          </button>
           <button id="btn-dev-clear" type="button"
-            class="icon-btn rounded-xl px-4 py-2.5 text-xs font-extrabold text-[#efe4cb]">
+            class="icon-btn rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-[#efe4cb]">
             Temizle
           </button>
         </div>
@@ -510,7 +518,7 @@
     // ============================================================
     // 0. VERSION BADGE & BETA DEVELOPER TELEMETRY LOGGER
     // ============================================================
-    const GAME_CFG = window.GAME_CONFIG || { VERSION: "4.4", BETA: true };
+    const GAME_CFG = window.GAME_CONFIG || { VERSION: "4.5", BETA: true, LOG_URL: "", LOG_ONLY_BETA: false };
     const GAME_VERSION_TEXT = GAME_CFG.BETA ? (GAME_CFG.VERSION + " Beta") : String(GAME_CFG.VERSION);
     const versionBadgeEl = document.getElementById("version-badge");
     if (versionBadgeEl) versionBadgeEl.textContent = GAME_VERSION_TEXT;
@@ -531,23 +539,153 @@
       drawCalls: 0,
       triangles: 0,
       geometries: 0,
-      textures: 0
+      textures: 0,
+      remoteSent: 0
     };
+
+    const SESSION_ID = Math.random().toString(36).slice(2, 10);
+    const runStats = {
+      startMs: DEV_BOOT_MS,
+      fpsMin: 999,
+      fpsMax: 0,
+      fpsSum: 0,
+      fpsSamples: 0,
+      fpsDrops: 0,
+      dcMax: 0,
+      trisMax: 0,
+      errCount: 0,
+      errMap: {},
+      events: []
+    };
+    let lastImmediateErrSentMs = 0;
+    let immediateErrSentCount = 0;
+
+    function resetRunStats() {
+      runStats.startMs = performance.now();
+      runStats.fpsMin = 999;
+      runStats.fpsMax = 0;
+      runStats.fpsSum = 0;
+      runStats.fpsSamples = 0;
+      runStats.fpsDrops = 0;
+      runStats.dcMax = 0;
+      runStats.trisMax = 0;
+      runStats.errCount = 0;
+      runStats.errMap = {};
+      runStats.events = [];
+    }
 
     function devLog(tag, msg) {
       const sec = ((performance.now() - DEV_BOOT_MS) / 1000).toFixed(2);
-      devLogs.push("[" + sec + "s] [" + tag + "] " + msg);
+      const line = "[" + sec + "s] [" + tag + "] " + msg;
+      devLogs.push(line);
       if (devLogs.length > MAX_DEV_LOGS) devLogs.shift();
+      runStats.events.push(line);
+      if (runStats.events.length > 45) runStats.events.shift();
+      if (tag === "ERROR" || tag === "PROMISE_ERR") {
+        runStats.errCount++;
+        const key = String(msg || "Hata").slice(0, 120);
+        runStats.errMap[key] = (runStats.errMap[key] || 0) + 1;
+      }
+    }
+
+    function canSendRemoteLog() {
+      const url = (GAME_CFG.LOG_URL || "").trim();
+      if (!url || !/^https:\/\//.test(url)) return false;
+      if (GAME_CFG.LOG_ONLY_BETA && !GAME_CFG.BETA) return false;
+      return true;
+    }
+
+    function buildRemotePayload(eventType, reasonText) {
+      const safeRunAvg = runStats.fpsSamples > 0
+        ? Math.round(runStats.fpsSum / runStats.fpsSamples)
+        : (devTelemetry.fpsSamples > 0 ? Math.round(devTelemetry.fpsSum / devTelemetry.fpsSamples) : devTelemetry.fpsNow);
+      const safeRunMin = runStats.fpsMin < 999 ? runStats.fpsMin : (devTelemetry.fpsMin < 999 ? devTelemetry.fpsMin : devTelemetry.fpsNow);
+      const safeRunMax = runStats.fpsMax > 0 ? runStats.fpsMax : devTelemetry.fpsMax;
+      const errSummary = Object.keys(runStats.errMap)
+        .slice(0, 8)
+        .map((k) => runStats.errMap[k] > 1 ? (k + " (x" + runStats.errMap[k] + ")") : k)
+        .join(" | ");
+      const durSec = Number(((performance.now() - runStats.startMs) / 1000).toFixed(1));
+      const ua = (navigator.userAgent || "").slice(0, 140);
+      const modeVal = (typeof gameMode !== "undefined") ? gameMode : "unknown";
+      const biomeVal = (typeof inSewer !== "undefined" && inSewer) ? "sewer" : ((typeof gameMode !== "undefined" && gameMode === "cat") ? "school" : modeVal);
+      return {
+        event: eventType,
+        version: GAME_VERSION_TEXT,
+        beta: !!GAME_CFG.BETA,
+        sessionId: SESSION_ID,
+        mode: modeVal,
+        biome: biomeVal,
+        skin: (typeof selectedSkin !== "undefined") ? selectedSkin : "?",
+        quality: (typeof currentQuality !== "undefined") ? currentQuality : "?",
+        distance: (typeof distance !== "undefined") ? Math.floor(distance) : 0,
+        score: (typeof score !== "undefined") ? Math.floor(score) : 0,
+        dons: (typeof dons !== "undefined") ? Math.floor(dons) : 0,
+        reason: String(reasonText || ""),
+        durationSec: durSec,
+        fpsNow: devTelemetry.fpsNow || 0,
+        fpsMin: safeRunMin || 0,
+        fpsAvg: safeRunAvg || 0,
+        fpsMax: safeRunMax || 0,
+        fpsDrops: runStats.fpsDrops || 0,
+        dcNow: devTelemetry.drawCalls || 0,
+        dcMax: runStats.dcMax || devTelemetry.drawCalls || 0,
+        trisNow: devTelemetry.triangles || 0,
+        trisMax: runStats.trisMax || devTelemetry.triangles || 0,
+        geometries: devTelemetry.geometries || 0,
+        textures: devTelemetry.textures || 0,
+        screen: window.innerWidth + "x" + window.innerHeight,
+        dpr: Number((window.devicePixelRatio || 1).toFixed(2)),
+        device: ua,
+        errCount: runStats.errCount || 0,
+        errSummary: errSummary,
+        timeline: runStats.events.slice(-35).join("\n")
+      };
+    }
+
+    function sendRemoteLog(eventType, reasonText, forceBypass = false) {
+      if (!forceBypass && !canSendRemoteLog()) return false;
+      const url = (GAME_CFG.LOG_URL || "").trim();
+      if (!url) return false;
+      try {
+        const body = JSON.stringify(buildRemotePayload(eventType, reasonText));
+        // text/plain + no-cors avoids OPTIONS preflight on Google Apps Script Web Apps
+        fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          keepalive: true,
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body
+        }).catch(() => {});
+        devTelemetry.remoteSent++;
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
 
     devLog("BOOT", "Çopurlu Run v" + GAME_VERSION_TEXT + " başlatıldı");
     devLog("ENV", "UA=" + (navigator.userAgent || "").slice(0, 90) + " | DPR=" + (window.devicePixelRatio || 1) + " | VP=" + window.innerWidth + "x" + window.innerHeight + " | Cores=" + (navigator.hardwareConcurrency || "?") + " | Mem=" + (navigator.deviceMemory || "?") + "GB");
 
     window.addEventListener("error", (ev) => {
-      devLog("ERROR", (ev.message || "Bilinmeyen hata") + " @ " + (ev.filename ? ev.filename.split("/").pop() : "inline") + ":" + (ev.lineno || 0));
+      const msg = (ev.message || "Bilinmeyen hata") + " @ " + (ev.filename ? ev.filename.split("/").pop() : "inline") + ":" + (ev.lineno || 0);
+      devLog("ERROR", msg);
+      const nowMs = performance.now();
+      if (canSendRemoteLog() && immediateErrSentCount < 3 && nowMs - lastImmediateErrSentMs > 30000) {
+        lastImmediateErrSentMs = nowMs;
+        immediateErrSentCount++;
+        sendRemoteLog("ERROR", msg);
+      }
     });
     window.addEventListener("unhandledrejection", (ev) => {
-      devLog("PROMISE_ERR", String(ev.reason && ev.reason.message ? ev.reason.message : ev.reason));
+      const msg = String(ev.reason && ev.reason.message ? ev.reason.message : ev.reason);
+      devLog("PROMISE_ERR", msg);
+      const nowMs = performance.now();
+      if (canSendRemoteLog() && immediateErrSentCount < 3 && nowMs - lastImmediateErrSentMs > 30000) {
+        lastImmediateErrSentMs = nowMs;
+        immediateErrSentCount++;
+        sendRemoteLog("ERROR", "PROMISE: " + msg);
+      }
     });
 
     // Guard dt spike when user switches tabs or locks phone screen
@@ -562,7 +700,7 @@
     let bestScore = 0;
     try { bestScore = parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10) || 0; } catch (e) { bestScore = 0; }
 
-    const SKIN_REQUIREMENTS = { teen: 0, kid: 0, dama: 1000, superman: 2500 };
+    const SKIN_REQUIREMENTS = { teen: 0, kid: 0, dama: 10000, superman: 25000 };
     let toastTimer = 0;
     function showToast(msg, colorClass = "text-amber-300") {
       const el = document.getElementById("game-toast");
@@ -596,12 +734,12 @@
       const reqS = document.getElementById("req-superman");
       if (lockD) lockD.setAttribute("data-lucide", damaUnlocked ? "sparkles" : "lock");
       if (reqD) {
-        reqD.textContent = damaUnlocked ? "Açık • Smokin" : "1.000 Skor";
+        reqD.textContent = damaUnlocked ? "Açık • Smokin" : "10.000 Skor";
         reqD.className = damaUnlocked ? "text-[10px] font-semibold opacity-75" : "text-[10px] font-bold text-amber-300";
       }
       if (lockS) lockS.setAttribute("data-lucide", supUnlocked ? "shield" : "lock");
       if (reqS) {
-        reqS.textContent = supUnlocked ? "Açık • Pelerinli" : "2.500 Skor";
+        reqS.textContent = supUnlocked ? "Açık • Pelerinli" : "25.000 Skor";
         reqS.className = supUnlocked ? "text-[10px] font-semibold opacity-75" : "text-[10px] font-bold text-amber-300";
       }
       if (window.lucide) window.lucide.createIcons();
@@ -613,8 +751,8 @@
       const isSup = currentUnlockSkin === "superman";
       document.getElementById("unlock-title").textContent = isSup ? "Superman Yiğit" : "Damat Yiğit";
       document.getElementById("unlock-desc").textContent = isSup
-        ? "2.500 skora ulaştın! Dalgalanan pelerinli kahraman kostümünü şimdi giy."
-        : "1.000 skora ulaştın! Şık smokinli ve papyonlu Damat kostümünü şimdi giy.";
+        ? "25.000 skora ulaştın! Dalgalanan pelerinli kahraman kostümünü şimdi giy."
+        : "10.000 skora ulaştın! Şık smokinli ve papyonlu Damat kostümünü şimdi giy.";
       document.getElementById("unlock-icon").setAttribute("data-lucide", isSup ? "shield" : "sparkles");
       if (window.lucide) window.lucide.createIcons();
       document.getElementById("unlock-screen").classList.remove("overlay-hidden");
@@ -629,8 +767,8 @@
       }
       document.getElementById("title-best").textContent = "Rekor: " + bestScore;
       if (typeof updateSkinLockUI === "function") updateSkinLockUI();
-      if (prevBest < 1000 && bestScore >= 1000 && !pendingUnlocks.includes("dama")) pendingUnlocks.push("dama");
-      if (prevBest < 2500 && bestScore >= 2500 && !pendingUnlocks.includes("superman")) pendingUnlocks.push("superman");
+      if (prevBest < SKIN_REQUIREMENTS.dama && bestScore >= SKIN_REQUIREMENTS.dama && !pendingUnlocks.includes("dama")) pendingUnlocks.push("dama");
+      if (prevBest < SKIN_REQUIREMENTS.superman && bestScore >= SKIN_REQUIREMENTS.superman && !pendingUnlocks.includes("superman")) pendingUnlocks.push("superman");
     }
     saveBest(bestScore);
 
@@ -4300,6 +4438,7 @@
       document.getElementById("hud").classList.remove("hidden");
       document.getElementById("hud").classList.add("flex");
       camBankRoll = 0;
+      resetRunStats();
       devLog("STATE", "PLAYING | mode=" + gameMode + " | skin=" + selectedSkin + " | quality=" + currentQuality);
       gameState = "PLAYING"; updateHUD();
     }
@@ -4340,6 +4479,7 @@
       // Play crash sound FIRST — ZERO delay!
       sfx.playCrash();
       devLog("CRASH", reason + " | dist=" + Math.floor(distance) + "m | score=" + Math.floor(score) + " | biome=" + (inSewer ? "sewer" : gameMode));
+      sendRemoteLog("CRASH", reason);
       gameState = "DYING";
       hitstopTimer = 0.055;
       deathTimer = 0;
@@ -4452,8 +4592,15 @@
           if (fps > devTelemetry.fpsMax) devTelemetry.fpsMax = fps;
           devTelemetry.fpsSum += fps;
           devTelemetry.fpsSamples++;
+          if (gameState === "PLAYING") {
+            if (fps < runStats.fpsMin) runStats.fpsMin = fps;
+            if (fps > runStats.fpsMax) runStats.fpsMax = fps;
+            runStats.fpsSum += fps;
+            runStats.fpsSamples++;
+          }
           if (fps < 40 && gameState === "PLAYING") {
             devTelemetry.fpsDrops++;
+            runStats.fpsDrops++;
             if (now - devTelemetry.lastDropLogMs > 2200) {
               devTelemetry.lastDropLogMs = now;
               devLog("FPS_DROP", fps + " FPS | state=" + gameState + " | biome=" + (inSewer ? "sewer" : gameMode) + " | obs=" + obstacles.length + " | dc=" + (renderer.info ? renderer.info.render.calls : "?"));
@@ -4463,6 +4610,10 @@
         if (renderer.info && renderer.info.render) {
           devTelemetry.drawCalls = renderer.info.render.calls;
           devTelemetry.triangles = renderer.info.render.triangles;
+          if (gameState === "PLAYING") {
+            if (devTelemetry.drawCalls > runStats.dcMax) runStats.dcMax = devTelemetry.drawCalls;
+            if (devTelemetry.triangles > runStats.trisMax) runStats.trisMax = devTelemetry.triangles;
+          }
           devTelemetry.geometries = renderer.info.memory ? renderer.info.memory.geometries : 0;
           devTelemetry.textures = renderer.info.memory ? renderer.info.memory.textures : 0;
           fpsEl.title = devTelemetry.drawCalls + " draw call | " + devTelemetry.triangles + " tri";
@@ -5549,11 +5700,11 @@
         e.stopPropagation();
         logoTapCount++;
         clearTimeout(logoTapTimer);
-        if (logoTapCount >= 3) {
+        if (logoTapCount >= 7) {
           logoTapCount = 0;
           openDevModal();
         } else {
-          logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1200);
+          logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1800);
         }
       });
     }
@@ -5571,6 +5722,19 @@
       devLog("DEV", "Kayıtlar temizlendi");
       refreshDevModal();
     });
+    const testLogBtn = document.getElementById("btn-dev-test-log");
+    if (testLogBtn) {
+      testLogBtn.addEventListener("click", () => {
+        if (!canSendRemoteLog()) {
+          showToast("LOG_URL boş veya kapalı", "text-amber-300");
+          return;
+        }
+        devLog("TEST", "Manuel test logu gönderildi");
+        const ok = sendRemoteLog("TEST", "Geliştirici menüsü test gönderimi", true);
+        showToast(ok ? "Test logu gönderildi!" : "Gönderilemedi", ok ? "text-emerald-300" : "text-rose-300");
+        refreshDevModal();
+      });
+    }
     document.getElementById("btn-dev-copy").addEventListener("click", () => {
       const txt = buildDevReportText();
       const copyDone = () => showToast("Rapor kopyalandı!", "text-emerald-300");
