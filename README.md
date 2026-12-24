@@ -6,7 +6,7 @@
 
 Yiğit koşuyor. Sen de onu tırlardan, traktörlerden, Müdür Bey'den ve Zorba Erdal'dan kurtarıyorsun.
 
-![Sürüm](https://img.shields.io/badge/sürüm-4.5_Beta-f59e0b?style=for-the-badge)
+![Sürüm](https://img.shields.io/badge/sürüm-4.6_Beta-f59e0b?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/mobil_%2B_masaüstü-22c55e?style=for-the-badge)
 ![Three.js](https://img.shields.io/badge/Three.js-r128-111827?style=for-the-badge&logo=threedotjs)
 [![Lisans](https://img.shields.io/badge/lisans-MIT-3b82f6?style=for-the-badge)](./LICENSE)
